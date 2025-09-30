@@ -28,7 +28,7 @@ $disbursed_scholarships_sql = "SELECT COUNT(*) as count FROM scholarships WHERE 
 $disbursed_scholarships_result = mysqli_query($conn, $disbursed_scholarships_sql);
 $disbursed_scholarships_count = mysqli_fetch_assoc($disbursed_scholarships_result)['count'];
 
-$total_amount_sql = "SELECT SUM(scholarship_amount) as total FROM scholarships WHERE status IN ('approved', 'disbursed', 'repaying')";
+$total_amount_sql = "SELECT SUM(scholarship_amount) as total FROM scholarships WHERE status IN ('approved', 'disbursed')";
 $total_amount_result = mysqli_query($conn, $total_amount_sql);
 $total_amount = mysqli_fetch_assoc($total_amount_result)['total'] ?: 0;
 
@@ -37,34 +37,6 @@ $recent_scholarships_sql = "SELECT s.*, u.full_name, u.email FROM scholarships s
                       JOIN users u ON s.user_id = u.id 
                       ORDER BY s.created_at DESC LIMIT 5";
 $recent_scholarships_result = mysqli_query($conn, $recent_scholarships_sql);
-?>
-<!DOCTYPE html>
-<html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Committee Dashboard - <?php echo SITE_NAME; ?></title>
-$pending_scholarships_sql = "SELECT COUNT(*) as count FROM scholarships WHERE status = 'pending'";
-$pending_scholarships_result = mysqli_query($conn, $pending_scholarships_sql);
-$pending_scholarships_count = mysqli_fetch_assoc($pending_scholarships_result)['count'];
-
-$approved_scholarships_sql = "SELECT COUNT(*) as count FROM scholarships WHERE status = 'approved'";
-$approved_scholarships_result = mysqli_query($conn, $approved_scholarships_sql);
-$approved_scholarships_count = mysqli_fetch_assoc($approved_scholarships_result)['count'];
-
-$disbursed_scholarships_sql = "SELECT COUNT(*) as count FROM scholarships WHERE status = 'disbursed'";
-$disbursed_scholarships_result = mysqli_query($conn, $disbursed_scholarships_sql);
-$disbursed_scholarships_count = mysqli_fetch_assoc($disbursed_scholarships_result)['count'];
-
-$total_amount_sql = "SELECT SUM(loan_amount) as total FROM loans WHERE status IN ('approved', 'disbursed', 'repaying')";
-$total_amount_result = mysqli_query($conn, $total_amount_sql);
-$total_amount = mysqli_fetch_assoc($total_amount_result)['total'] ?: 0;
-
-// Get recent loan applications
-$recent_loans_sql = "SELECT l.*, u.full_name, u.email FROM loans l 
-                    JOIN users u ON l.user_id = u.id 
-                    ORDER BY l.application_date DESC LIMIT 5";
-$recent_loans_result = mysqli_query($conn, $recent_loans_sql);
 ?>
 <!DOCTYPE html>
 <html lang="en">
@@ -577,7 +549,7 @@ $recent_loans_result = mysqli_query($conn, $recent_loans_sql);
                 <ul>
                     
                     <li><a href="dashboard.php" class="active">Dashboard</a></li>
-                    <li><a href="loan-requests.php">Loan Requests</a></li>
+                    <li><a href="scholarship-requests.php">Scholarship Requests</a></li>
                     <li><a href="../../logout.php">Logout</a></li>
                 </ul>
             </nav>
@@ -598,8 +570,8 @@ $recent_loans_result = mysqli_query($conn, $recent_loans_sql);
             </div>
             <ul class="sidebar-menu">
                 <li><a href="dashboard.php" class="active"><i class="fas fa-tachometer-alt"></i> Dashboard</a></li>
-                <li><a href="loan-requests.php"><i class="fas fa-hand-holding-usd"></i> Loan Requests</a></li>
-                <li><a href="disbursed-loans.php"><i class="fas fa-money-bill-wave"></i> Disbursed Loans</a></li>
+                <li><a href="scholarship-requests.php"><i class="fas fa-graduation-cap"></i> Scholarship Requests</a></li>
+                <li><a href="disbursed-scholarships.php"><i class="fas fa-money-bill-wave"></i> Disbursed Scholarships</a></li>
                 <li><a href="reports.php"><i class="fas fa-chart-bar"></i> Reports</a></li>
                 <li><a href="settings.php"><i class="fas fa-cog"></i> Settings</a></li>
                 <li><a href="../../logout.php"><i class="fas fa-sign-out-alt"></i> Logout</a></li>
@@ -615,7 +587,7 @@ $recent_loans_result = mysqli_query($conn, $recent_loans_sql);
             <div class="page-header">
                 <h2 class="page-title">Committee Dashboard</h2>
                 <div>
-                    <a href="loan-requests.php" class="btn btn-committee btn-sm"><i class="fas fa-plus"></i> Review Loan Requests</a>
+                    <a href="scholarship-requests.php" class="btn btn-committee btn-sm"><i class="fas fa-plus"></i> Review Scholarship Requests</a>
                 </div>
             </div>
             
@@ -628,8 +600,8 @@ $recent_loans_result = mysqli_query($conn, $recent_loans_sql);
                         <i class="fas fa-clock"></i>
                     </div>
                     <div class="stat-info">
-                        <div class="stat-value"><?php echo $pending_loans_count; ?></div>
-                        <div class="stat-label">Pending Loans</div>
+                        <div class="stat-value"><?php echo $pending_scholarships_count; ?></div>
+                        <div class="stat-label">Pending Scholarships</div>
                     </div>
                 </div>
                 
@@ -638,8 +610,8 @@ $recent_loans_result = mysqli_query($conn, $recent_loans_sql);
                         <i class="fas fa-check-circle"></i>
                     </div>
                     <div class="stat-info">
-                        <div class="stat-value"><?php echo $approved_loans_count; ?></div>
-                        <div class="stat-label">Approved Loans</div>
+                        <div class="stat-value"><?php echo $approved_scholarships_count; ?></div>
+                        <div class="stat-label">Approved Scholarships</div>
                     </div>
                 </div>
                 
@@ -648,8 +620,8 @@ $recent_loans_result = mysqli_query($conn, $recent_loans_sql);
                         <i class="fas fa-money-bill-wave"></i>
                     </div>
                     <div class="stat-info">
-                        <div class="stat-value"><?php echo $disbursed_loans_count; ?></div>
-                        <div class="stat-label">Disbursed Loans</div>
+                        <div class="stat-value"><?php echo $disbursed_scholarships_count; ?></div>
+                        <div class="stat-label">Disbursed Scholarships</div>
                     </div>
                 </div>
                 
@@ -659,16 +631,16 @@ $recent_loans_result = mysqli_query($conn, $recent_loans_sql);
                     </div>
                     <div class="stat-info">
                         <div class="stat-value"><?php echo formatCurrency($total_amount); ?></div>
-                        <div class="stat-label">Total Loan Amount</div>
+                        <div class="stat-label">Total Scholarship Amount</div>
                     </div>
                 </div>
             </div>
             
-            <!-- Recent Loan Applications -->
+            <!-- Recent Scholarship Applications -->
             <div class="card">
                 <div class="card-header">
-                    <h3 class="card-title">Recent Loan Applications</h3>
-                    <a href="loan-requests.php" class="btn btn-committee btn-sm">View All</a>
+                    <h3 class="card-title">Recent Scholarship Applications</h3>
+                    <a href="scholarship-requests.php" class="btn btn-committee btn-sm">View All</a>
                 </div>
                 
                 <div class="table-responsive">
@@ -685,27 +657,27 @@ $recent_loans_result = mysqli_query($conn, $recent_loans_sql);
                             </tr>
                         </thead>
                         <tbody>
-                            <?php if (mysqli_num_rows($recent_loans_result) > 0): ?>
-                                <?php while ($loan = mysqli_fetch_assoc($recent_loans_result)): ?>
+                            <?php if (mysqli_num_rows($recent_scholarships_result) > 0): ?>
+                                <?php while ($scholarship = mysqli_fetch_assoc($recent_scholarships_result)): ?>
                                     <tr>
-                                        <td><?php echo !empty($loan['application_number']) ? $loan['application_number'] : '#LOAN-'.$loan['id']; ?></td>
-                                        <td><?php echo $loan['full_name']; ?></td>
-                                        <td><?php echo formatCurrency($loan['loan_amount']); ?></td>
-                                        <td><?php echo $loan['purpose']; ?></td>
+                                        <td><?php echo !empty($scholarship['application_number']) ? $scholarship['application_number'] : '#SCH-'.$scholarship['id']; ?></td>
+                                        <td><?php echo $scholarship['full_name']; ?></td>
+                                        <td><?php echo formatCurrency($scholarship['scholarship_amount']); ?></td>
+                                        <td><?php echo $scholarship['purpose']; ?></td>
                                         <td>
-                                            <span class="status-badge status-<?php echo strtolower($loan['status']); ?>">
-                                                <?php echo ucfirst($loan['status']); ?>
+                                            <span class="status-badge status-<?php echo strtolower($scholarship['status']); ?>">
+                                                <?php echo ucfirst($scholarship['status']); ?>
                                             </span>
                                         </td>
-                                        <td><?php echo date('d M, Y', strtotime($loan['application_date'])); ?></td>
+                                        <td><?php echo date('d M, Y', strtotime($scholarship['created_at'])); ?></td>
                                         <td>
-                                            <a href="view-loan.php?id=<?php echo $loan['id']; ?>" class="btn btn-primary btn-sm" style="padding: 5px 10px; font-size: 0.8rem;">View</a>
+                                            <a href="view-scholarship.php?id=<?php echo $scholarship['id']; ?>" class="btn btn-primary btn-sm" style="padding: 5px 10px; font-size: 0.8rem;">View</a>
                                         </td>
                                     </tr>
                                 <?php endwhile; ?>
                             <?php else: ?>
                                 <tr>
-                                    <td colspan="7" style="text-align: center;">No loan applications found.</td>
+                                    <td colspan="7" style="text-align: center;">No scholarship applications found.</td>
                                 </tr>
                             <?php endif; ?>
                         </tbody>

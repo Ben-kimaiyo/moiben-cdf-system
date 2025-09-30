@@ -1,0 +1,120 @@
+# Scholarship Loan Fund System (SLFS) - Gitignore
+
+# PHP & Server Files
+*.log
+*.tmp
+*.temp
+error_log
+access_log
+
+# Database Configuration & Sensitive Files
+config.php.bak
+config_local.php
+.env
+.env.local
+.env.production
+
+# Upload Directories
+uploads/*
+!uploads/.htaccess
+!uploads/index.php
+documents/*
+!documents/.htaccess
+!documents/index.php
+
+# Cache & Session Files
+cache/
+sessions/
+tmp/
+temp/
+
+# IDE & Editor Files
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+.DS_Store
+Thumbs.db
+
+# Backup Files
+*.bak
+*.backup
+backup/
+backups/
+*.sql
+*.sql.gz
+*.sql.bz2
+
+# Development & Testing
+test/
+tests/
+dev/
+development/
+debug/
+phpinfo.php
+test.php
+
+# Node.js (if using any frontend build tools)
+node_modules/
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+package-lock.json
+yarn.lock
+
+# Composer (if using)
+vendor/
+composer.lock
+
+# OS Generated Files
+.DS_Store
+.DS_Store?
+._*
+.Spotlight-V100
+.Trashes
+ehthumbs.db
+Thumbs.db
+
+# Security & Keys
+*.key
+*.pem
+*.p12
+private/
+keys/
+
+# Reports & Exports
+reports/*.pdf
+reports/*.xlsx
+reports/*.csv
+exports/
+
+# Email Templates (if sensitive)
+emails/templates/*.private.php
+
+# Custom Application Logs
+logs/
+*.error
+*.access
+
+# Temporary Admin Files
+admin/temp/
+admin/tmp/
+admin/debug/
+
+# User Profile Pictures (keep structure, ignore content)
+user-uploads/*
+!user-uploads/.htaccess
+!user-uploads/default/
+
+# System Generated
+.htaccess.bak
+robots.txt.bak
+
+# PHP Storm
+.phpstorm.meta.php
+_ide_helper.php
+
+# Local Development
+local_config.php
+dev_config.php

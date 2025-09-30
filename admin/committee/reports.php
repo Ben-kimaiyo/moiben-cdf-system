@@ -15,10 +15,9 @@ $sql = "SELECT * FROM users WHERE id = $committee_id";
 $result = mysqli_query($conn, $sql);
 $committee = mysqli_fetch_assoc($result);
 
-// Update the check for loan_applications table to check for loans table instead
-// Check if loans table exists
+// Check if scholarships table exists
 $table_exists = false;
-$check_table = mysqli_query($conn, "SHOW TABLES LIKE 'loans'");
+$check_table = mysqli_query($conn, "SHOW TABLES LIKE 'scholarships'");
 if (mysqli_num_rows($check_table) > 0) {
   $table_exists = true;
 }
@@ -29,7 +28,7 @@ $end_date = isset($_GET['end_date']) ? $_GET['end_date'] : date('Y-m-t');
 $status = isset($_GET['status']) ? $_GET['status'] : 'disbursed';
 
 // Default values
-$loans_result = false;
+$scholarships_result = false;
 $total_amount = ['total' => 0];
 $this_month = ['total' => 0];
 $monthly_data = [];
@@ -38,39 +37,39 @@ $monthly_amounts = json_encode([]);
 $monthly_counts = json_encode([]);
 
 if ($table_exists) {
-    // Update the query to fetch loan data with proper table structure
-    $query = "SELECT l.*, u.full_name, u.email, u.phone 
-              FROM loans l 
-              JOIN users u ON l.user_id = u.id 
+    // Query to fetch scholarship data
+    $query = "SELECT s.*, u.full_name, u.email, u.phone 
+              FROM scholarships s 
+              JOIN users u ON s.user_id = u.id 
               WHERE 1=1";
 
     if (!empty($start_date)) {
-        $query .= " AND DATE(l.application_date) >= '$start_date'";
+        $query .= " AND DATE(s.created_at) >= '$start_date'";
     }
 
     if (!empty($end_date)) {
-        $query .= " AND DATE(l.application_date) <= '$end_date'";
+        $query .= " AND DATE(s.created_at) <= '$end_date'";
     }
 
     if (!empty($status) && $status != 'all') {
-        $query .= " AND l.status = '$status'";
+        $query .= " AND s.status = '$status'";
     }
 
-    $query .= " ORDER BY l.application_date DESC";
+    $query .= " ORDER BY s.created_at DESC";
 
-    $loans_result = mysqli_query($conn, $query);
+    $scholarships_result = mysqli_query($conn, $query);
 
     // Calculate summary statistics
-    $total_amount_query = "SELECT SUM(loan_amount) as total_amount, COUNT(*) as total_loans 
-                          FROM loans 
+    $total_amount_query = "SELECT SUM(scholarship_amount) as total_amount, COUNT(*) as total_scholarships 
+                          FROM scholarships 
                           WHERE status = 'disbursed'";
                           
     if (!empty($start_date)) {
-        $total_amount_query .= " AND DATE(application_date) >= '$start_date'";
+        $total_amount_query .= " AND DATE(created_at) >= '$start_date'";
     }
 
     if (!empty($end_date)) {
-        $total_amount_query .= " AND DATE(application_date) <= '$end_date'";
+        $total_amount_query .= " AND DATE(created_at) <= '$end_date'";
     }
 
     $total_result = mysqli_query($conn, $total_amount_query);
@@ -79,9 +78,9 @@ if ($table_exists) {
     // Get monthly disbursement data for chart
     $monthly_data_query = "SELECT 
                         DATE_FORMAT(updated_at, '%Y-%m') as month,
-                        SUM(loan_amount) as total_amount,
-                        COUNT(*) as loan_count
-                      FROM loans
+                        SUM(scholarship_amount) as total_amount,
+                        COUNT(*) as scholarship_count
+                      FROM scholarships
                       WHERE status = 'disbursed'
                       GROUP BY DATE_FORMAT(updated_at, '%Y-%m')
                       ORDER BY month ASC
@@ -96,61 +95,61 @@ if ($table_exists) {
 
     $monthly_labels = json_encode(array_column($monthly_data, 'month'));
     $monthly_amounts = json_encode(array_column($monthly_data, 'total_amount'));
-    $monthly_counts = json_encode(array_column($monthly_data, 'loan_count'));
+    $monthly_counts = json_encode(array_column($monthly_data, 'scholarship_count'));
 
     // Get summary statistics
-    $total_amount_sql = "SELECT SUM(loan_amount) as total FROM loans WHERE status = 'disbursed'";
+    $total_amount_sql = "SELECT SUM(scholarship_amount) as total FROM scholarships WHERE status = 'disbursed'";
     $total_amount_result = mysqli_query($conn, $total_amount_sql);
     $total_amount = mysqli_fetch_assoc($total_amount_result);
 
-    $this_month_sql = "SELECT SUM(loan_amount) as total FROM loans 
+    $this_month_sql = "SELECT SUM(scholarship_amount) as total FROM scholarships 
                   WHERE status = 'disbursed' 
                   AND MONTH(updated_at) = MONTH(CURRENT_DATE()) 
                   AND YEAR(updated_at) = YEAR(CURRENT_DATE())";
     $this_month_result = mysqli_query($conn, $this_month_sql);
     $this_month = mysqli_fetch_assoc($this_month_result);
     
-    // Get pending loans count
-    $pending_loans_sql = "SELECT COUNT(*) as count FROM loans WHERE status = 'pending'";
-    $pending_loans_result = mysqli_query($conn, $pending_loans_sql);
-    $pending_loans_count = mysqli_fetch_assoc($pending_loans_result)['count'];
+    // Get pending scholarships count
+    $pending_scholarships_sql = "SELECT COUNT(*) as count FROM scholarships WHERE status = 'pending'";
+    $pending_scholarships_result = mysqli_query($conn, $pending_scholarships_sql);
+    $pending_scholarships_count = mysqli_fetch_assoc($pending_scholarships_result)['count'];
 
-    // Get approved loans count
-    $approved_loans_sql = "SELECT COUNT(*) as count FROM loans WHERE status = 'approved'";
-    $approved_loans_result = mysqli_query($conn, $approved_loans_sql);
-    $approved_loans_count = mysqli_fetch_assoc($approved_loans_result)['count'];
+    // Get approved scholarships count
+    $approved_scholarships_sql = "SELECT COUNT(*) as count FROM scholarships WHERE status = 'approved'";
+    $approved_scholarships_result = mysqli_query($conn, $approved_scholarships_sql);
+    $approved_scholarships_count = mysqli_fetch_assoc($approved_scholarships_result)['count'];
 
-    // Get disbursed loans count
-    $disbursed_loans_sql = "SELECT COUNT(*) as count FROM loans WHERE status = 'disbursed'";
-    $disbursed_loans_result = mysqli_query($conn, $disbursed_loans_sql);
-    $disbursed_loans_count = mysqli_fetch_assoc($disbursed_loans_result)['count'];
+    // Get disbursed scholarships count
+    $disbursed_scholarships_sql = "SELECT COUNT(*) as count FROM scholarships WHERE status = 'disbursed'";
+    $disbursed_scholarships_result = mysqli_query($conn, $disbursed_scholarships_sql);
+    $disbursed_scholarships_count = mysqli_fetch_assoc($disbursed_scholarships_result)['count'];
 }
 
-// Update the loan disbursement process
-if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['disburse_loan'])) {
-  $loan_id = (int)$_POST['loan_id'];
+// Update the scholarship disbursement process
+if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['disburse_scholarship'])) {
+  $scholarship_id = (int)$_POST['scholarship_id'];
   $notes = sanitizeInput($_POST['disburse_notes']);
   
-  // Update loan status to disbursed
-  $update_sql = "UPDATE loans SET 
+  // Update scholarship status to disbursed
+  $update_sql = "UPDATE scholarships SET 
               status = 'disbursed', 
               updated_at = NOW(), 
               disbursed_by = $committee_id, 
-              committee_notes = '$notes'
-              WHERE id = $loan_id AND status = 'approved'";
+              admin_notes = '$notes'
+              WHERE id = $scholarship_id AND status = 'approved'";
   
   if (mysqli_query($conn, $update_sql)) {
-      // Get loan details for notification
-      $loan_sql = "SELECT l.*, u.email, u.full_name FROM loans l JOIN users u ON l.user_id = u.id WHERE l.id = $loan_id";
-      $loan_result = mysqli_query($conn, $loan_sql);
-      $loan = mysqli_fetch_assoc($loan_result);
+      // Get scholarship details for notification
+      $scholarship_sql = "SELECT s.*, u.email, u.full_name FROM scholarships s JOIN users u ON s.user_id = u.id WHERE s.id = $scholarship_id";
+      $scholarship_result = mysqli_query($conn, $scholarship_sql);
+      $scholarship = mysqli_fetch_assoc($scholarship_result);
       
       // Send email notification (placeholder)
-      // sendDisbursementEmail($loan['email'], $loan['full_name'], $loan['loan_amount']);
+      // sendDisbursementEmail($scholarship['email'], $scholarship['full_name'], $scholarship['scholarship_amount']);
       
-      setMessage("Loan has been disbursed successfully.", "success");
+      setMessage("Scholarship has been disbursed successfully.", "success");
   } else {
-      setMessage("Error disbursing loan: " . mysqli_error($conn), "error");
+      setMessage("Error disbursing scholarship: " . mysqli_error($conn), "error");
   }
   
   redirectTo('reports.php');
@@ -805,7 +804,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['disburse_loan'])) {
                 <ul>
                    
                     <li><a href="dashboard.php">Dashboard</a></li>
-                    <li><a href="loan-requests.php">Loan Requests</a></li>
+                    <li><a href="scholarship-requests.php">Scholarship Requests</a></li>
                     <li><a href="reports.php" class="active">Reports</a></li>
                     <li><a href="../../logout.php">Logout</a></li>
                 </ul>
@@ -827,8 +826,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['disburse_loan'])) {
             </div>
             <ul class="sidebar-menu">
                 <li><a href="dashboard.php"><i class="fas fa-tachometer-alt"></i> Dashboard</a></li>
-                <li><a href="loan-requests.php"><i class="fas fa-hand-holding-usd"></i> Loan Requests</a></li>
-                <li><a href="disbursed-loans.php"><i class="fas fa-money-bill-wave"></i> Disbursed Loans</a></li>
+                <li><a href="scholarship-requests.php"><i class="fas fa-graduation-cap"></i> Scholarship Requests</a></li>
+                <li><a href="disbursed-scholarships.php"><i class="fas fa-money-bill-wave"></i> Disbursed Scholarships</a></li>
                 <li><a href="reports.php" class="active"><i class="fas fa-chart-bar"></i> Reports</a></li>
                 <li><a href="settings.php"><i class="fas fa-cog"></i> Settings</a></li>
                 <li><a href="../../logout.php"><i class="fas fa-sign-out-alt"></i> Logout</a></li>
@@ -842,7 +841,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['disburse_loan'])) {
             </button>
             
             <div class="page-header">
-                <h2 class="page-title">Loan Disbursement Reports</h2>
+                <h2 class="page-title">Scholarship Disbursement Reports</h2>
                 <div class="export-buttons">
                     <a href="download-report.php?format=pdf&start_date=<?php echo $start_date; ?>&end_date=<?php echo $end_date; ?>&status=<?php echo $status; ?>" class="btn btn-danger btn-sm">
                         <i class="fas fa-download"></i> Download PDF
@@ -857,7 +856,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['disburse_loan'])) {
             
             <?php if (!$table_exists): ?>
                 <div class="alert alert-warning">
-                    <strong>Database Setup Required:</strong> The loans table does not exist yet. Please run the <a href="../create-tables.php">database setup script</a> to create the necessary tables and sample data.
+                    <strong>Database Setup Required:</strong> The scholarships table does not exist yet. Please run the <a href="../create-tables.php">database setup script</a> to create the necessary tables and sample data.
                 </div>
             <?php endif; ?>
             
@@ -868,8 +867,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['disburse_loan'])) {
                         <i class="fas fa-clock"></i>
                     </div>
                     <div class="stat-info">
-                        <div class="stat-value"><?php echo $pending_loans_count ?? 0; ?></div>
-                        <div class="stat-label">Pending Loans</div>
+                        <div class="stat-value"><?php echo $pending_scholarships_count ?? 0; ?></div>
+                        <div class="stat-label">Pending Scholarships</div>
                     </div>
                 </div>
                 
@@ -878,8 +877,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['disburse_loan'])) {
                         <i class="fas fa-check-circle"></i>
                     </div>
                     <div class="stat-info">
-                        <div class="stat-value"><?php echo $approved_loans_count ?? 0; ?></div>
-                        <div class="stat-label">Approved Loans</div>
+                        <div class="stat-value"><?php echo $approved_scholarships_count ?? 0; ?></div>
+                        <div class="stat-label">Approved Scholarships</div>
                     </div>
                 </div>
                 
@@ -888,8 +887,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['disburse_loan'])) {
                         <i class="fas fa-money-bill-wave"></i>
                     </div>
                     <div class="stat-info">
-                        <div class="stat-value"><?php echo $disbursed_loans_count ?? 0; ?></div>
-                        <div class="stat-label">Disbursed Loans</div>
+                        <div class="stat-value"><?php echo $disbursed_scholarships_count ?? 0; ?></div>
+                        <div class="stat-label">Disbursed Scholarships</div>
                     </div>
                 </div>
                 
@@ -920,7 +919,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['disburse_loan'])) {
                             <input type="date" id="end_date" name="end_date" class="form-control" value="<?php echo $end_date; ?>">
                         </div>
                         <div class="form-group">
-                            <label for="status">Loan Status</label>
+                            <label for="status">Scholarship Status</label>
                             <select id="status" name="status" class="form-control">
                                 <option value="all" <?php echo $status == 'all' ? 'selected' : ''; ?>>All Statuses</option>
                                 <option value="disbursed" <?php echo $status == 'disbursed' ? 'selected' : ''; ?>>Disbursed</option>
@@ -947,10 +946,10 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['disburse_loan'])) {
                     </div>
                 </div>
 
-                <!-- Loans Table -->
+                <!-- Scholarships Table -->
                 <div class="card">
                     <div class="card-header">
-                        <h3 class="card-title">Detailed Loan Report</h3>
+                        <h3 class="card-title">Detailed Scholarship Report</h3>
                     </div>
                     
                     <div class="table-responsive">
@@ -968,34 +967,34 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['disburse_loan'])) {
                                 </tr>
                             </thead>
                             <tbody>
-                                <?php if (mysqli_num_rows($loans_result) > 0): ?>
-                                    <?php while ($loan = mysqli_fetch_assoc($loans_result)): ?>
+                                <?php if ($scholarships_result && mysqli_num_rows($scholarships_result) > 0): ?>
+                                    <?php while ($scholarship = mysqli_fetch_assoc($scholarships_result)): ?>
                                         <tr>
-                                            <td>#<?php echo $loan['id']; ?></td>
-                                            <td><?php echo $loan['full_name']; ?></td>
+                                            <td>#<?php echo $scholarship['id']; ?></td>
+                                            <td><?php echo $scholarship['full_name']; ?></td>
                                             <td>
-                                                <?php echo $loan['email']; ?><br>
-                                                <?php echo $loan['phone']; ?>
+                                                <?php echo $scholarship['email']; ?><br>
+                                                <?php echo $scholarship['phone']; ?>
                                             </td>
-                                            <td>KES <?php echo number_format($loan['loan_amount'], 2); ?></td>
-                                            <td><?php echo $loan['purpose']; ?></td>
-                                            <td><?php echo date('M d, Y', strtotime($loan['application_date'])); ?></td>
+                                            <td>KES <?php echo number_format($scholarship['scholarship_amount'], 2); ?></td>
+                                            <td><?php echo $scholarship['purpose']; ?></td>
+                                            <td><?php echo date('M d, Y', strtotime($scholarship['created_at'])); ?></td>
                                             <td>
-                                                <span class="status-badge status-<?php echo strtolower($loan['status']); ?>">
-                                                    <?php echo ucfirst($loan['status']); ?>
+                                                <span class="status-badge status-<?php echo strtolower($scholarship['status']); ?>">
+                                                    <?php echo ucfirst($scholarship['status']); ?>
                                                 </span>
                                             </td>
                                             <td>
-                                                <a href="view-loan.php?id=<?php echo $loan['id']; ?>" class="btn btn-primary btn-sm" style="padding: 5px 10px; font-size: 0.8rem;">View</a>
-                                                <?php if ($loan['status'] == 'approved'): ?>
-                                                    <button class="btn btn-success btn-sm" onclick="openDisburseModal(<?php echo $loan['id']; ?>, '<?php echo $loan['full_name']; ?>', '<?php echo number_format($loan['loan_amount'], 2); ?>')" style="padding: 5px 10px; font-size: 0.8rem;">Disburse</button>
+                                                <a href="view-scholarship.php?id=<?php echo $scholarship['id']; ?>" class="btn btn-primary btn-sm" style="padding: 5px 10px; font-size: 0.8rem;">View</a>
+                                                <?php if ($scholarship['status'] == 'approved'): ?>
+                                                    <button class="btn btn-success btn-sm" onclick="openDisburseModal(<?php echo $scholarship['id']; ?>, '<?php echo $scholarship['full_name']; ?>', '<?php echo number_format($scholarship['scholarship_amount'], 2); ?>')" style="padding: 5px 10px; font-size: 0.8rem;">Disburse</button>
                                                 <?php endif; ?>
                                             </td>
                                         </tr>
                                     <?php endwhile; ?>
                                 <?php else: ?>
                                     <tr>
-                                        <td colspan="8" style="text-align: center;">No loans found matching the criteria</td>
+                                        <td colspan="8" style="text-align: center;">No scholarships found matching the criteria</td>
                                     </tr>
                                 <?php endif; ?>
                             </tbody>
@@ -1006,15 +1005,15 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['disburse_loan'])) {
         </div>
     </div>
 
-    <!-- Disburse Loan Modal -->
+    <!-- Disburse Scholarship Modal -->
     <div id="disburseModal" class="modal">
         <div class="modal-content">
             <span class="close" onclick="closeModal('disburseModal')">&times;</span>
-            <h3 class="modal-title">Disburse Loan</h3>
-            <p>You are about to disburse the loan for <strong id="disburse-student-name"></strong> for <strong id="disburse-loan-amount"></strong>.</p>
+            <h3 class="modal-title">Disburse Scholarship</h3>
+            <p>You are about to disburse the scholarship for <strong id="disburse-student-name"></strong> for <strong id="disburse-scholarship-amount"></strong>.</p>
             
             <form method="post" action="reports.php">
-                <input type="hidden" name="loan_id" id="disburse-loan-id">
+                <input type="hidden" name="scholarship_id" id="disburse-scholarship-id">
                 
                 <div class="form-group">
                     <label for="disburse_notes">Disbursement Notes (Optional)</label>
@@ -1023,7 +1022,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['disburse_loan'])) {
                 
                 <div class="modal-footer">
                     <button type="button" class="btn" onclick="closeModal('disburseModal')">Cancel</button>
-                    <button type="submit" name="disburse_loan" class="btn btn-success">Confirm Disbursement</button>
+                    <button type="submit" name="disburse_scholarship" class="btn btn-success">Confirm Disbursement</button>
                 </div>
             </form>
         </div>
@@ -1082,7 +1081,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['disburse_loan'])) {
                             yAxisID: 'y'
                         },
                         {
-                            label: 'Number of Loans',
+                            label: 'Number of Scholarships',
                             data: <?php echo $monthly_counts; ?>,
                             backgroundColor: 'rgba(14, 165, 233, 0.6)',
                             borderColor: 'rgba(14, 165, 233, 1)',
@@ -1111,7 +1110,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['disburse_loan'])) {
                             },
                             title: {
                                 display: true,
-                                text: 'Number of Loans'
+                                text: 'Number of Scholarships'
                             }
                         }
                     }
@@ -1121,10 +1120,10 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['disburse_loan'])) {
         });
         
         // Modal functions
-        function openDisburseModal(loanId, studentName, loanAmount) {
-            document.getElementById('disburse-loan-id').value = loanId;
+        function openDisburseModal(scholarshipId, studentName, scholarshipAmount) {
+            document.getElementById('disburse-scholarship-id').value = scholarshipId;
             document.getElementById('disburse-student-name').textContent = studentName;
-            document.getElementById('disburse-loan-amount').textContent = 'KES ' + loanAmount;
+            document.getElementById('disburse-scholarship-amount').textContent = 'KES ' + scholarshipAmount;
             document.getElementById('disburseModal').style.display = 'block';
         }
         

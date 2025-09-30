@@ -8,12 +8,12 @@ if (!isLoggedIn()) {
     redirectTo('../../user/dashboard.php');
 }
 
-// Check if loan ID is provided
+// Check if scholarship ID is provided
 if (!isset($_GET['id']) || empty($_GET['id'])) {
-    redirectWithMessage('dashboard.php', 'Invalid loan ID', 'danger');
+    redirectWithMessage('dashboard.php', 'Invalid scholarship ID', 'danger');
 }
 
-$loan_id = intval($_GET['id']);
+$scholarship_id = intval($_GET['id']);
 
 // Get committee user data
 $committee_id = $_SESSION['user_id'];
@@ -21,49 +21,47 @@ $committee_sql = "SELECT * FROM users WHERE id = $committee_id";
 $committee_result = mysqli_query($conn, $committee_sql);
 $committee = mysqli_fetch_assoc($committee_result);
 
-// Get loan details with user information
-$sql = "SELECT l.*, u.full_name, u.email, u.phone, u.student_id 
-        FROM loans l 
-        JOIN users u ON l.user_id = u.id 
-        WHERE l.id = $loan_id";
+// Get scholarship details with user information
+$sql = "SELECT s.*, u.full_name, u.email, u.phone, u.student_id 
+        FROM scholarships s 
+        JOIN users u ON s.user_id = u.id 
+        WHERE s.id = $scholarship_id";
 $result = mysqli_query($conn, $sql);
 
-// Check if loan exists
+// Check if scholarship exists
 if (mysqli_num_rows($result) == 0) {
-    redirectWithMessage('dashboard.php', 'Loan not found', 'danger');
+    redirectWithMessage('dashboard.php', 'Scholarship not found', 'danger');
 }
 
-$loan = mysqli_fetch_assoc($result);
+$scholarship = mysqli_fetch_assoc($result);
 
-// Process loan disbursement
-if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['action']) && isset($_POST['loan_id'])) {
+// Process scholarship disbursement
+if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['action']) && isset($_POST['scholarship_id'])) {
     $action = sanitizeInput($_POST['action']);
     
-    if ($action === 'disburse' && $loan['status'] === 'approved') {
-        // Disburse loan
-        $update_sql = "UPDATE loans SET status = 'disbursed', disbursement_date = NOW(), updated_at = NOW() WHERE id = $loan_id";
+    if ($action === 'disburse' && $scholarship['status'] === 'approved') {
+        // Disburse scholarship
+        $update_sql = "UPDATE scholarships SET status = 'disbursed', disbursement_date = NOW(), updated_at = NOW() WHERE id = $scholarship_id";
         if (mysqli_query($conn, $update_sql)) {
-            redirectWithMessage('view-loan.php?id=' . $loan_id, 'Loan has been disbursed successfully.', 'success');
+            redirectWithMessage('view-scholarship.php?id=' . $scholarship_id, 'Scholarship has been disbursed successfully.', 'success');
         } else {
-            redirectWithMessage('view-loan.php?id=' . $loan_id, 'Error disbursing loan: ' . mysqli_error($conn), 'danger');
+            redirectWithMessage('view-scholarship.php?id=' . $scholarship_id, 'Error disbursing scholarship: ' . mysqli_error($conn), 'danger');
         }
     }
 }
 
-// Get documents for this loan
-$docs_sql = "SELECT * FROM loan_documents WHERE loan_id = $loan_id";
+// Get documents for this scholarship
+$docs_sql = "SELECT * FROM documents WHERE scholarship_id = $scholarship_id";
 $docs_result = mysqli_query($conn, $docs_sql);
 
-// Get repayments for this loan if any
-$repayments_sql = "SELECT * FROM repayments WHERE loan_id = $loan_id ORDER BY payment_date DESC";
-$repayments_result = mysqli_query($conn, $repayments_sql);
+// Note: Scholarships don't have repayments like loans
 ?>
 <!DOCTYPE html>
 <html lang="en" class="<?php echo isset($_SESSION['dark_mode']) && $_SESSION['dark_mode'] ? 'dark-mode' : ''; ?>">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>View Loan - Committee - <?php echo SITE_NAME; ?></title>
+    <title>View Scholarship - Committee - <?php echo SITE_NAME; ?></title>
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.3/css/all.min.css">
     <style>
         /* Global Styles */
@@ -366,8 +364,8 @@ $repayments_result = mysqli_query($conn, $repayments_sql);
             cursor: pointer;
         }
 
-        /* Loan Details Styles */
-        .loan-details-container {
+        /* Scholarship Details Styles */
+        .scholarship-details-container {
             background-color: var(--card-bg-color);
             border-radius: var(--border-radius);
             box-shadow: var(--box-shadow);
@@ -375,7 +373,7 @@ $repayments_result = mysqli_query($conn, $repayments_sql);
             margin-bottom: 30px;
         }
         
-        .loan-header {
+        .scholarship-header {
             background-color: var(--committee-color);
             color: white;
             padding: 20px;
@@ -384,12 +382,12 @@ $repayments_result = mysqli_query($conn, $repayments_sql);
             align-items: center;
         }
         
-        .loan-header h3 {
+        .scholarship-header h3 {
             margin: 0;
             font-size: 1.5rem;
         }
         
-        .loan-status {
+        .scholarship-status {
             display: inline-block;
             padding: 6px 12px;
             border-radius: 20px;
@@ -531,7 +529,7 @@ $repayments_result = mysqli_query($conn, $repayments_sql);
             color: var(--text-color);
         }
         
-        .loan-documents {
+        .scholarship-documents {
             display: grid;
             grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
             gap: 15px;
@@ -749,15 +747,15 @@ $repayments_result = mysqli_query($conn, $repayments_sql);
                 margin-bottom: 20px;
             }
             
-            .loan-info-grid {
+            .scholarship-info-grid {
                 grid-template-columns: 1fr;
             }
             
-            .loan-actions {
+            .scholarship-actions {
                 flex-direction: column;
             }
             
-            .loan-actions .btn {
+            .scholarship-actions .btn {
                 width: 100%;
             }
         }
@@ -778,9 +776,9 @@ $repayments_result = mysqli_query($conn, $repayments_sql);
                 <ul>
                     
                     <li><a href="dashboard.php">Dashboard</a></li>
-                    <li><a href="loan-requests.php">Loan Requests</a></li>
-                    <li><a href="approved-loans.php">Approved Loans</a></li>
-                    <li><a href="rejected-loans.php">Rejected Loans</a></li>
+                    <li><a href="scholarship-requests.php">Scholarship Requests</a></li>
+                    <li><a href="approved-scholarships.php">Approved Scholarships</a></li>
+                    <li><a href="rejected-scholarships.php">Rejected Scholarships</a></li>
                     <li><a href="../../logout.php">Logout</a></li>
                 </ul>
             </nav>
@@ -801,9 +799,9 @@ $repayments_result = mysqli_query($conn, $repayments_sql);
             </div>
             <ul class="sidebar-menu">
                 <li><a href="dashboard.php"><i class="fas fa-tachometer-alt"></i> Dashboard</a></li>
-                <li><a href="loan-requests.php"><i class="fas fa-hand-holding-usd"></i> Loan Requests</a></li>
-                <li><a href="approved-loans.php"><i class="fas fa-check-circle"></i> Approved Loans</a></li>
-                <li><a href="rejected-loans.php"><i class="fas fa-times-circle"></i> Rejected Loans</a></li>
+                <li><a href="scholarship-requests.php"><i class="fas fa-graduation-cap"></i> Scholarship Requests</a></li>
+                <li><a href="approved-scholarships.php"><i class="fas fa-check-circle"></i> Approved Scholarships</a></li>
+                <li><a href="rejected-scholarships.php"><i class="fas fa-times-circle"></i> Rejected Scholarships</a></li>
                 <li><a href="settings.php"><i class="fas fa-cog"></i> Settings</a></li>
                 <li><a href="../../logout.php"><i class="fas fa-sign-out-alt"></i> Logout</a></li>
             </ul>
@@ -816,14 +814,14 @@ $repayments_result = mysqli_query($conn, $repayments_sql);
             </button>
             
             <div class="page-header">
-                <h2 class="page-title">Loan Details</h2>
+                <h2 class="page-title">Scholarship Details</h2>
                 <div>
-                    <?php if ($loan['status'] === 'pending'): ?>
-                        <a href="loan-requests.php" class="btn btn-committee btn-sm">Back to Loan Requests</a>
-                    <?php elseif ($loan['status'] === 'approved' || $loan['status'] === 'disbursed' || $loan['status'] === 'repaying'): ?>
-                        <a href="approved-loans.php" class="btn btn-committee btn-sm">Back to Approved Loans</a>
-                    <?php elseif ($loan['status'] === 'rejected'): ?>
-                        <a href="rejected-loans.php" class="btn btn-committee btn-sm">Back to Rejected Loans</a>
+                    <?php if ($scholarship['status'] === 'pending'): ?>
+                        <a href="scholarship-requests.php" class="btn btn-committee btn-sm">Back to Scholarship Requests</a>
+                    <?php elseif ($scholarship['status'] === 'approved' || $scholarship['status'] === 'disbursed'): ?>
+                        <a href="approved-scholarships.php" class="btn btn-committee btn-sm">Back to Approved Scholarships</a>
+                    <?php elseif ($scholarship['status'] === 'rejected'): ?>
+                        <a href="rejected-scholarships.php" class="btn btn-committee btn-sm">Back to Rejected Scholarships</a>
                     <?php else: ?>
                         <a href="dashboard.php" class="btn btn-committee btn-sm">Back to Dashboard</a>
                     <?php endif; ?>
@@ -832,112 +830,107 @@ $repayments_result = mysqli_query($conn, $repayments_sql);
             
             <?php displayMessage(); ?>
             
-            <div class="loan-details-container">
-                <div class="loan-header">
+            <div class="scholarship-details-container">
+                <div class="scholarship-header">
                     <h3>
-                        <?php echo !empty($loan['application_number']) ? $loan['application_number'] : '#LOAN-'.safeArrayAccess($loan, 'id'); ?>
+                        <?php echo !empty($scholarship['application_number']) ? $scholarship['application_number'] : '#SCH-'.safeArrayAccess($scholarship, 'id'); ?>
                     </h3>
-                    <span class="loan-status status-<?php echo strtolower(safeArrayAccess($loan, 'status')); ?>">
-                        <?php echo ucfirst(safeArrayAccess($loan, 'status')); ?>
+                    <span class="scholarship-status status-<?php echo strtolower(safeArrayAccess($scholarship, 'status')); ?>">
+                        <?php echo ucfirst(safeArrayAccess($scholarship, 'status')); ?>
                     </span>
                 </div>
                 
-                <div class="loan-body">
-                    <div class="loan-section">
-                        <h4 class="loan-section-title">Student Information</h4>
-                        <div class="loan-info-grid">
-                            <div class="loan-info-item">
-                                <div class="loan-info-label">Full Name</div>
-                                <div class="loan-info-value"><?php echo safeArrayAccess($loan, 'full_name'); ?></div>
+                <div class="scholarship-body">
+                    <div class="scholarship-section">
+                        <h4 class="scholarship-section-title">Student Information</h4>
+                        <div class="scholarship-info-grid">
+                            <div class="scholarship-info-item">
+                                <div class="scholarship-info-label">Full Name</div>
+                                <div class="scholarship-info-value"><?php echo safeArrayAccess($scholarship, 'full_name'); ?></div>
                             </div>
                             
-                            <div class="loan-info-item">
-                                <div class="loan-info-label">Email</div>
-                                <div class="loan-info-value"><?php echo safeArrayAccess($loan, 'email'); ?></div>
+                            <div class="scholarship-info-item">
+                                <div class="scholarship-info-label">Email</div>
+                                <div class="scholarship-info-value"><?php echo safeArrayAccess($scholarship, 'email'); ?></div>
                             </div>
                             
-                            <div class="loan-info-item">
-                                <div class="loan-info-label">Phone</div>
-                                <div class="loan-info-value"><?php echo safeArrayAccess($loan, 'phone'); ?></div>
+                            <div class="scholarship-info-item">
+                                <div class="scholarship-info-label">Phone</div>
+                                <div class="scholarship-info-value"><?php echo safeArrayAccess($scholarship, 'phone'); ?></div>
                             </div>
                             
-                            <div class="loan-info-item">
-                                <div class="loan-info-label">Student ID</div>
-                                <div class="loan-info-value"><?php echo safeArrayAccess($loan, 'student_id'); ?></div>
+                            <div class="scholarship-info-item">
+                                <div class="scholarship-info-label">Student ID</div>
+                                <div class="scholarship-info-value"><?php echo safeArrayAccess($scholarship, 'student_id'); ?></div>
                             </div>
                         </div>
                     </div>
                     
-                    <div class="loan-section">
-                        <h4 class="loan-section-title">Loan Information</h4>
-                        <div class="loan-info-grid">
-                            <div class="loan-info-item">
-                                <div class="loan-info-label">Loan Amount</div>
-                                <div class="loan-info-value"><?php echo formatCurrency(safeArrayAccess($loan, 'loan_amount')); ?></div>
+                    <div class="scholarship-section">
+                        <h4 class="scholarship-section-title">Scholarship Information</h4>
+                        <div class="scholarship-info-grid">
+                            <div class="scholarship-info-item">
+                                <div class="scholarship-info-label">Scholarship Amount</div>
+                                <div class="scholarship-info-value"><?php echo formatCurrency(safeArrayAccess($scholarship, 'scholarship_amount')); ?></div>
                             </div>
                             
-                            <div class="loan-info-item">
-                                <div class="loan-info-label">Purpose</div>
-                                <div class="loan-info-value"><?php echo safeArrayAccess($loan, 'purpose'); ?></div>
+                            <div class="scholarship-info-item">
+                                <div class="scholarship-info-label">Purpose</div>
+                                <div class="scholarship-info-value"><?php echo safeArrayAccess($scholarship, 'purpose'); ?></div>
                             </div>
                             
-                            <div class="loan-info-item">
-                                <div class="loan-info-label">Loan Term</div>
-                                <div class="loan-info-value"><?php echo safeArrayAccess($loan, 'loan_term'); ?> months</div>
+                            <div class="scholarship-info-item">
+                                <div class="scholarship-info-label">Academic Level</div>
+                                <div class="scholarship-info-value"><?php echo safeArrayAccess($scholarship, 'academic_level'); ?></div>
                             </div>
                             
-                            <div class="loan-info-item">
-                                <div class="loan-info-label">Interest Rate</div>
-                                <div class="loan-info-value"><?php echo safeArrayAccess($loan, 'interest_rate'); ?>%</div>
+                            <div class="scholarship-info-item">
+                                <div class="scholarship-info-label">Field of Study</div>
+                                <div class="scholarship-info-value"><?php echo safeArrayAccess($scholarship, 'field_of_study'); ?></div>
                             </div>
                             
-                            <div class="loan-info-item">
-                                <div class="loan-info-label">Monthly Payment</div>
-                                <div class="loan-info-value"><?php echo formatCurrency(safeArrayAccess($loan, 'monthly_payment')); ?></div>
+                            <div class="scholarship-info-item">
+                                <div class="scholarship-info-label">GPA</div>
+                                <div class="scholarship-info-value"><?php echo safeArrayAccess($scholarship, 'gpa'); ?></div>
                             </div>
                             
-                            <div class="loan-info-item">
-                                <div class="loan-info-label">Total Payment</div>
-                                <div class="loan-info-value"><?php echo formatCurrency(safeArrayAccess($loan, 'total_payment')); ?></div>
+                            <div class="scholarship-info-item">
+                                <div class="scholarship-info-label">Application Date</div>
+                                <div class="scholarship-info-value"><?php echo date('d M, Y', strtotime(safeArrayAccess($scholarship, 'created_at'))); ?></div>
                             </div>
                             
-                            <div class="loan-info-item">
-                                <div class="loan-info-label">Application Date</div>
-                                <div class="loan-info-value"><?php echo date('d M, Y', strtotime(safeArrayAccess($loan, 'application_date'))); ?></div>
-                            </div>
-                            
-                            <?php if (!empty($loan['approval_date'])): ?>
-                            <div class="loan-info-item">
-                                <div class="loan-info-label">Approval Date</div>
-                                <div class="loan-info-value"><?php echo date('d M, Y', strtotime(safeArrayAccess($loan, 'approval_date'))); ?></div>
+                            <?php if (!empty($scholarship['approval_date'])): ?>
+                            <div class="scholarship-info-item">
+                                <div class="scholarship-info-label">Approval Date</div>
+                                <div class="scholarship-info-value"><?php echo date('d M, Y', strtotime(safeArrayAccess($scholarship, 'approval_date'))); ?></div>
                             </div>
                             <?php endif; ?>
                             
-                            <?php if (!empty($loan['disbursement_date'])): ?>
-                            <div class="loan-info-item">
-                                <div class="loan-info-label">Disbursement Date</div>
-                                <div class="loan-info-value"><?php echo date('d M, Y', strtotime(safeArrayAccess($loan, 'disbursement_date'))); ?></div>
+                            <?php if (!empty($scholarship['disbursement_date'])): ?>
+                            <div class="scholarship-info-item">
+                                <div class="scholarship-info-label">Disbursement Date</div>
+                                <div class="scholarship-info-value"><?php echo date('d M, Y', strtotime(safeArrayAccess($scholarship, 'disbursement_date'))); ?></div>
                             </div>
                             <?php endif; ?>
                         </div>
                     </div>
                     
-                    <?php if (!empty($loan['admin_notes'])): ?>
-                    <div class="loan-section">
-                        <h4 class="loan-section-title">Admin Notes</h4>
-                        <p style="white-space: pre-line;"><?php echo safeArrayAccess($loan, 'admin_notes'); ?></p>
+                    <?php if (!empty($scholarship['admin_notes'])): ?>
+                    <div class="scholarship-section">
+                        <h4 class="scholarship-section-title">Admin Notes</h4>
+                        <p style="white-space: pre-line;"><?php echo safeArrayAccess($scholarship, 'admin_notes'); ?></p>
                     </div>
                     <?php endif; ?>
                     
-                    <div class="loan-actions">
-                        <?php if ($loan['status'] === 'approved'): ?>
-                            <button onclick="openDisburseModal()" class="btn btn-success">Disburse Loan</button>
+                    <div class="scholarship-actions">
+                        <?php if ($scholarship['status'] === 'approved'): ?>
+                            <button onclick="openDisburseModal()" class="btn btn-success">Disburse Scholarship</button>
                         <?php endif; ?>
                         
-                        <?php if ($loan['status'] === 'pending'): ?>
-                            <a href="loan-requests.php" class="btn btn-committee">Back to Loan Requests</a>
-                        <?php elseif ($loan['status'] === 'approved' || $loan['status'] === 'disbursed' || $loan['status'] === 'repaying'): ?>
-                            <a href="approved-loans.php" class="btn btn-committee">Back to Approved Loans</a>
+                        <?php if ($scholarship['status'] === 'pending'): ?>
+                            <a href="scholarship-requests.php" class="btn btn-committee">Back to Scholarship Requests</a>
+                        <?php elseif ($scholarship['status'] === 'approved' || $scholarship['status'] === 'disbursed'): ?>
+                            <a href="approved-scholarships.php" class="btn btn-committee">Back to Approved Scholarships</a>
                         
                         <?php else: ?>
                             <a href="dashboard.php" class="btn btn-committee">Back to Dashboard</a>
@@ -947,11 +940,11 @@ $repayments_result = mysqli_query($conn, $repayments_sql);
             </div>
             
             <?php if (mysqli_num_rows($docs_result) > 0): ?>
-            <div class="loan-details-container">
-                <div class="loan-body">
-                    <div class="loan-section">
-                        <h4 class="loan-section-title">Uploaded Documents</h4>
-                        <div class="loan-documents">
+            <div class="scholarship-details-container">
+                <div class="scholarship-body">
+                    <div class="scholarship-section">
+                        <h4 class="scholarship-section-title">Uploaded Documents</h4>
+                        <div class="scholarship-documents">
                             <?php while ($doc = mysqli_fetch_assoc($docs_result)): ?>
                                 <div class="document-item">
                                     <div class="document-icon">
@@ -970,43 +963,6 @@ $repayments_result = mysqli_query($conn, $repayments_sql);
             </div>
             <?php endif; ?>
             
-            <?php if (mysqli_num_rows($repayments_result) > 0): ?>
-            <div class="loan-details-container">
-                <div class="loan-body">
-                    <div class="loan-section">
-                        <h4 class="loan-section-title">Repayment History</h4>
-                        <div class="table-responsive">
-                            <table>
-                                <thead>
-                                    <tr>
-                                        <th>Payment ID</th>
-                                        <th>Amount</th>
-                                        <th>Payment Date</th>
-                                        <th>Payment Method</th>
-                                        <th>Status</th>
-                                    </tr>
-                                </thead>
-                                <tbody>
-                                    <?php while ($payment = mysqli_fetch_assoc($repayments_result)): ?>
-                                        <tr>
-                                            <td>#PAY-<?php echo safeArrayAccess($payment, 'id'); ?></td>
-                                            <td><?php echo formatCurrency(safeArrayAccess($payment, 'amount')); ?></td>
-                                            <td><?php echo date('d M, Y', strtotime(safeArrayAccess($payment, 'payment_date'))); ?></td>
-                                            <td><?php echo safeArrayAccess($payment, 'payment_method'); ?></td>
-                                            <td>
-                                                <span class="status-badge status-<?php echo strtolower(safeArrayAccess($payment, 'status')); ?>">
-                                                    <?php echo ucfirst(safeArrayAccess($payment, 'status')); ?>
-                                                </span>
-                                            </td>
-                                        </tr>
-                                    <?php endwhile; ?>
-                                </tbody>
-                            </table>
-                        </div>
-                    </div>
-                </div>
-            </div>
-            <?php endif; ?>
         </div>
     </div>
 
@@ -1014,19 +970,19 @@ $repayments_result = mysqli_query($conn, $repayments_sql);
     <div id="disburseModal" class="modal">
         <div class="modal-content">
             <div class="modal-header">
-                <h3 class="modal-title">Disburse Loan</h3>
+                <h3 class="modal-title">Disburse Scholarship</h3>
                 <span class="close" onclick="closeModal('disburseModal')">&times;</span>
             </div>
-            <form method="post" action="view-loan.php?id=<?php echo $loan_id; ?>">
+            <form method="post" action="view-scholarship.php?id=<?php echo $scholarship_id; ?>">
                 <div class="modal-body">
-                    <p>Are you sure you want to disburse this loan?</p>
-                    <p>This will mark the loan as disbursed and notify the student.</p>
-                    <input type="hidden" name="loan_id" value="<?php echo $loan_id; ?>">
+                    <p>Are you sure you want to disburse this scholarship?</p>
+                    <p>This will mark the scholarship as disbursed and notify the student.</p>
+                    <input type="hidden" name="scholarship_id" value="<?php echo $scholarship_id; ?>">
                     <input type="hidden" name="action" value="disburse">
                 </div>
                 <div class="modal-footer">
                     <button type="button" class="btn" onclick="closeModal('disburseModal')">Cancel</button>
-                    <button type="submit" class="btn btn-success">Disburse Loan</button>
+                    <button type="submit" class="btn btn-success">Disburse Scholarship</button>
                 </div>
             </form>
         </div>
