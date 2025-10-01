@@ -1360,7 +1360,6 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 <ul>
                     <li><a href="index.php">Home</a></li>
                     <li><a href="about.php">About Us</a></li>
-                    <li><a href="calculator.php">Loan Calculator</a></li>
                     <li><a href="contact.php" class="active">Contact Us</a></li>
                     <?php if(isLoggedIn()): ?>
                         <?php if(isAdmin()): ?>
@@ -1518,7 +1517,6 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                     <ul>
                         <li><a href="index.php">Home</a></li>
                         <li><a href="about.php">About Us</a></li>
-                        <li><a href="calculator.php">Scholarship Calculator</a></li>
                         <li><a href="contact.php">Contact Us</a></li>
                         <li><a href="register.php">Apply for Scholarship</a></li>
                         <li><a href="login.php">Login</a></li>

@@ -390,7 +390,6 @@ if (!function_exists('getNavMenuItems')) {
         $menu = [
             'Home' => '/slfs/index.php',
             'About Us' => '/slfs/about.php',
-            'Loan Calculator' => '/slfs/calculator.php',
             'Contact Us' => '/slfs/contact.php'
         ];
         

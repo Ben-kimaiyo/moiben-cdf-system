@@ -864,7 +864,6 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
                 <ul>
                     <li><a href="../index.php">Home</a></li>
                     <li><a href="../about.php">About Us</a></li>
-                    <li><a href="../calculator.php">Loan Calculator</a></li>
                     <li><a href="../contact.php">Contact Us</a></li>
                     <li><a href="../logout.php">Logout</a></li>
                 </ul>

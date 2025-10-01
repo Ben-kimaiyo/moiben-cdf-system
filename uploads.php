@@ -109,21 +109,85 @@ if (isset($_GET['delete']) && is_numeric($_GET['delete'])) {
     <title>My Documents - <?php echo SITE_NAME; ?></title>
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.3/css/all.min.css">
     <style>
-        /* Global Styles */
+        /* ===== ENHANCED UPLOADS PAGE STYLES - DASHBOARD MATCHING ===== */
         :root {
-            --primary-color: #1e40af; /* Deep blue */
+            /* Enhanced Color System - Dashboard Matching */
+            --primary-color: #1e3a8a; /* Deep royal blue */
             --secondary-color: #0ea5e9; /* Sky blue */
-            --accent-color: #f97316; /* Orange */
-            --light-color: #f8fafc;
-            --dark-color: #0f172a;
-            --success-color: #22c55e;
-            --warning-color: #eab308;
-            --danger-color: #ef4444;
-            --text-color: #334155;
-            --border-radius: 8px;
-            --box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
+            --accent-color: #f59e0b; /* Golden yellow */
+            --success-color: #10b981; /* Emerald */
+            --warning-color: #f59e0b; /* Amber */
+            --danger-color: #ef4444; /* Red */
+            --info-color: #06b6d4; /* Cyan */
+            
+            /* Neutral Palette */
+            --white: #ffffff;
+            --gray-50: #f8fafc;
+            --gray-100: #f1f5f9;
+            --gray-200: #e2e8f0;
+            --gray-300: #cbd5e1;
+            --gray-400: #94a3b8;
+            --gray-500: #64748b;
+            --gray-600: #475569;
+            --gray-700: #334155;
+            --gray-800: #1e293b;
+            --gray-900: #0f172a;
+            
+            /* Typography System */
+            --font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            --text-xs: 0.75rem;
+            --text-sm: 0.875rem;
+            --text-base: 1rem;
+            --text-lg: 1.125rem;
+            --text-xl: 1.25rem;
+            --text-2xl: 1.5rem;
+            --text-3xl: 1.875rem;
+            --text-4xl: 2.25rem;
+            
+            /* Font Weights */
+            --font-weight-normal: 400;
+            --font-weight-medium: 500;
+            --font-weight-semibold: 600;
+            --font-weight-bold: 700;
+            
+            /* Text Colors */
+            --text-primary: var(--gray-900);
+            --text-secondary: var(--gray-700);
+            --text-muted: var(--gray-500);
+            
+            /* Spacing System */
+            --space-1: 0.25rem;
+            --space-2: 0.5rem;
+            --space-3: 0.75rem;
+            --space-4: 1rem;
+            --space-5: 1.25rem;
+            --space-6: 1.5rem;
+            --space-8: 2rem;
+            --space-10: 2.5rem;
+            --space-12: 3rem;
+            --space-16: 4rem;
+            
+            /* Border Radius */
+            --border-radius: 12px;
+            --border-radius-sm: 8px;
+            --border-radius-lg: 16px;
+            --border-radius-xl: 20px;
+            --border-radius-full: 9999px;
+            
+            /* Enhanced Shadows */
+            --shadow-sm: 0 1px 2px 0 rgba(0, 0, 0, 0.05);
+            --shadow-md: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
+            --shadow-lg: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.05);
+            --shadow-xl: 0 20px 25px -5px rgba(0, 0, 0, 0.1), 0 10px 10px -5px rgba(0, 0, 0, 0.04);
+            --shadow-2xl: 0 25px 50px -12px rgba(0, 0, 0, 0.25);
+            
+            /* Glass Morphism Effects */
+            --glass-bg: rgba(255, 255, 255, 0.1);
+            --glass-border: rgba(255, 255, 255, 0.2);
+            --glass-shadow: 0 8px 32px 0 rgba(31, 38, 135, 0.37);
         }
 
+        /* ===== BASE STYLES ===== */
         * {
             margin: 0;
             padding: 0;
@@ -131,10 +195,24 @@ if (isset($_GET['delete']) && is_numeric($_GET['delete'])) {
         }
 
         body {
-            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            font-family: var(--font-family);
+            background: linear-gradient(135deg, 
+                #667eea 0%, 
+                #764ba2 25%, 
+                #f093fb 50%, 
+                #f5576c 75%, 
+                #4facfe 100%);
+            background-size: 400% 400%;
+            animation: gradientShift 15s ease infinite;
+            min-height: 100vh;
+            color: var(--text-primary);
             line-height: 1.6;
-            color: var(--text-color);
-            background-color: #f1f5f9;
+        }
+
+        @keyframes gradientShift {
+            0% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+            100% { background-position: 0% 50%; }
         }
 
         a {
@@ -619,7 +697,6 @@ if (isset($_GET['delete']) && is_numeric($_GET['delete'])) {
                 <ul>
                     <li><a href="../index.php">Home</a></li>
                     <li><a href="../about.php">About Us</a></li>
-                    <li><a href="../calculator.php">Loan Calculator</a></li>
                     <li><a href="../contact.php">Contact Us</a></li>
                     <li><a href="../logout.php">Logout</a></li>
                 </ul>
@@ -702,7 +779,6 @@ if (isset($_GET['delete']) && is_numeric($_GET['delete'])) {
                                             <?php endif; ?>
                                         </td>
                                         <td><?php echo $document['file_name']; ?></td>
-                                        <td><?php echo date('M d, Y h:  ?></td>
                                         <td><?php echo date('M d, Y h:i A', strtotime($document['uploaded_at'])); ?></td>
                                         <td>
                                             <a href="../<?php echo $document['file_path']; ?>" class="btn btn-primary btn-sm" target="_blank">

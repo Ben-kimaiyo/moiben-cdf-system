@@ -612,35 +612,6 @@ $all_loans_result = mysqli_query($conn, $all_loans_sql);
             margin-bottom: 10px;
         }
 
-        /* EMI Calculator Styles */
-        .emi-details {
-            background-color: #f8fafc;
-            border-radius: var(--border-radius);
-            padding: 20px;
-            margin-top: 20px;
-        }
-        
-        .emi-row {
-            display: flex;
-            justify-content: space-between;
-            padding: 10px 0;
-            border-bottom: 1px solid #e2e8f0;
-        }
-        
-        .emi-row:last-child {
-            border-bottom: none;
-        }
-        
-        .emi-label {
-            font-weight: 600;
-            color: var(--dark-color);
-        }
-        
-        .emi-value {
-            color: var(--primary-color);
-            font-weight: 600;
-        }
-
         /* Loan Status Styles */
         .loan-status {
             display: inline-block;
@@ -818,7 +789,6 @@ $all_loans_result = mysqli_query($conn, $all_loans_sql);
                 <ul>
                     <li><a href="../index.php">Home</a></li>
                     <li><a href="../about.php">About Us</a></li>
-                    <li><a href="../calculator.php">Loan Calculator</a></li>
                     <li><a href="../contact.php">Contact Us</a></li>
                     <li><a href="../logout.php">Logout</a></li>
                 </ul>
@@ -941,7 +911,7 @@ $all_loans_result = mysqli_query($conn, $all_loans_sql);
                                 <?php 
                                 mysqli_data_seek($active_loans_result, 0);
                                 while ($loan = mysqli_fetch_assoc($active_loans_result)): 
-                                    // Calculate EMI details
+                                    // Calculate payment details
                                     $principal = $loan['loan_amount'];
                                     $rate = $loan['interest_rate'] / 100 / 12; // Monthly interest rate
                                     $time = $loan['repayment_period'] * 12; // Total months
@@ -954,53 +924,17 @@ $all_loans_result = mysqli_query($conn, $all_loans_sql);
                                     $remaining = $loan['total_payment'] - $total_paid;
                                     if ($remaining < 0) $remaining = 0;
                                 ?>
-                                    <option value="<?php echo $loan['id']; ?>" data-amount="<?php echo $emi; ?>" data-total="<?php echo $loan['total_payment']; ?>" data-paid="<?php echo $total_paid; ?>" data-remaining="<?php echo $remaining; ?>" data-principal="<?php echo $principal; ?>" data-rate="<?php echo $loan['interest_rate']; ?>" data-time="<?php echo $loan['repayment_period']; ?>">
+                                    <option value="<?php echo $loan['id']; ?>">
                                         #LOAN-<?php echo $loan['id']; ?> - <?php echo $loan['purpose']; ?> (<?php echo formatCurrency($loan['loan_amount']); ?>) - Remaining: <?php echo formatCurrency($remaining); ?>
                                     </option>
                                 <?php endwhile; ?>
                             </select>
                         </div>
                         
-                        <div id="emi-calculator" style="display: none;">
-                            <div class="emi-details">
-                                <div class="emi-row">
-                                    <div class="emi-label">Loan Amount:</div>
-                                    <div class="emi-value" id="loan-amount"></div>
-                                </div>
-                                <div class="emi-row">
-                                    <div class="emi-label">Interest Rate:</div>
-                                    <div class="emi-value" id="interest-rate"></div>
-                                </div>
-                                <div class="emi-row">
-                                    <div class="emi-label">Loan Term:</div>
-                                    <div class="emi-value" id="loan-term"></div>
-                                </div>
-                                <div class="emi-row">
-                                    <div class="emi-label">Monthly Payment (EMI):</div>
-                                    <div class="emi-value" id="monthly-payment"></div>
-                                </div>
-                                <div class="emi-row">
-                                    <div class="emi-label">Total Payment Amount:</div>
-                                    <div class="emi-value" id="total-payment"></div>
-                                </div>
-                                <div class="emi-row">
-                                    <div class="emi-label">Total Paid So Far:</div>
-                                    <div class="emi-value" id="total-paid"></div>
-                                </div>
-                                <div class="emi-row">
-                                    <div class="emi-label">Remaining Balance:</div>
-                                    <div class="emi-value" id="remaining-balance"></div>
-                                </div>
-                                <div class="progress-container">
-                                    <div class="progress-bar" id="loan-progress" style="width: 0%">0%</div>
-                                </div>
-                            </div>
-                        </div>
-                        
                         <div class="form-group">
                             <label for="amount">Payment Amount (<?php echo CURRENCY; ?>)</label>
                             <input type="number" id="amount" name="amount" class="form-control" min="1" step="0.01" required>
-                            <div class="form-text">Enter the amount you wish to pay. Recommended: Your monthly EMI amount.</div>
+                            <div class="form-text">Enter the amount you wish to pay.</div>
                             
                             <div class="checkbox-container">
                                 <input type="checkbox" id="pay_full_amount" name="pay_full_amount">
@@ -1173,78 +1107,6 @@ $all_loans_result = mysqli_query($conn, $all_loans_sql);
                     transactionIdGroup.style.display = 'block';
                 }
             });
-        });
-        
-        // EMI Calculator
-        const loanSelect = document.getElementById('loan_id');
-        const emiCalculator = document.getElementById('emi-calculator');
-        const amountInput = document.getElementById('amount');
-        const payFullCheckbox = document.getElementById('pay_full_amount');
-        
-        // Elements for EMI details
-        const loanAmountEl = document.getElementById('loan-amount');
-        const interestRateEl = document.getElementById('interest-rate');
-        const loanTermEl = document.getElementById('loan-term');
-        const monthlyPaymentEl = document.getElementById('monthly-payment');
-        const totalPaymentEl = document.getElementById('total-payment');
-        const totalPaidEl = document.getElementById('total-paid');
-        const remainingBalanceEl = document.getElementById('remaining-balance');
-        const loanProgressEl = document.getElementById('loan-progress');
-        
-        loanSelect.addEventListener('change', function() {
-            if (this.value) {
-                const selectedOption = this.options[this.selectedIndex];
-                const emiAmount = selectedOption.getAttribute('data-amount');
-                const totalAmount = selectedOption.getAttribute('data-total');
-                const paidAmount = selectedOption.getAttribute('data-paid');
-                const remainingAmount = selectedOption.getAttribute('data-remaining');
-                const principal = selectedOption.getAttribute('data-principal');
-                const rate = selectedOption.getAttribute('data-rate');
-                const time = selectedOption.getAttribute('data-time');
-                
-                // Set the amount input to the EMI amount
-                amountInput.value = emiAmount;
-                
-                // Update EMI calculator details
-                loanAmountEl.textContent = '<?php echo CURRENCY; ?> ' + parseFloat(principal).toLocaleString(undefined, {minimumFractionDigits: 2, maximumFractionDigits: 2});
-                interestRateEl.textContent = rate + '% per annum';
-                loanTermEl.textContent = time + ' months';
-                monthlyPaymentEl.textContent = '<?php echo CURRENCY; ?> ' + parseFloat(emiAmount).toLocaleString(undefined, {minimumFractionDigits: 2, maximumFractionDigits: 2});
-                totalPaymentEl.textContent = '<?php echo CURRENCY; ?> ' + parseFloat(totalAmount).toLocaleString(undefined, {minimumFractionDigits: 2, maximumFractionDigits: 2});
-                totalPaidEl.textContent = '<?php echo CURRENCY; ?> ' + parseFloat(paidAmount).toLocaleString(undefined, {minimumFractionDigits: 2, maximumFractionDigits: 2});
-                remainingBalanceEl.textContent = '<?php echo CURRENCY; ?> ' + parseFloat(remainingAmount).toLocaleString(undefined, {minimumFractionDigits: 2, maximumFractionDigits: 2});
-                
-                // Calculate and update progress percentage
-                const progressPercentage = (paidAmount / totalAmount) * 100;
-                loanProgressEl.style.width = progressPercentage + '%';
-                loanProgressEl.textContent = Math.round(progressPercentage) + '%';
-                
-                // Show EMI calculator
-                emiCalculator.style.display = 'block';
-            } else {
-                emiCalculator.style.display = 'none';
-            }
-        });
-        
-        // Handle "Pay Full Amount" checkbox
-        payFullCheckbox.addEventListener('change', function() {
-            if (this.checked) {
-                // Get the remaining amount from the selected loan
-                const selectedOption = loanSelect.options[loanSelect.selectedIndex];
-                const remainingAmount = selectedOption.getAttribute('data-remaining');
-                
-                // Set the amount input to the remaining amount
-                amountInput.value = remainingAmount;
-                amountInput.setAttribute('readonly', true);
-            } else {
-                // Reset to monthly payment amount
-                const selectedOption = loanSelect.options[loanSelect.selectedIndex];
-                const emiAmount = selectedOption.getAttribute('data-amount');
-                
-                // Set the amount input back to the EMI amount
-                amountInput.value = emiAmount;
-                amountInput.removeAttribute('readonly');
-            }
         });
         
         // Form validation

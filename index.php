@@ -385,53 +385,99 @@ function formatCurrency($amount) {
             transform: translateY(-1px);
         }
 
-        /* ===== ENHANCED HERO SECTION ===== */
+        /* ===== ENHANCED HERO SECTION WITH AFRICAN STUDENTS BACKGROUND ===== */
         .hero {
             background: linear-gradient(135deg, var(--primary-color) 0%, var(--secondary-color) 50%, var(--accent-color) 100%);
             color: white;
-            padding: var(--space-32) 0 var(--space-24);
-            text-align: center;
+            padding: var(--space-16) 0 var(--space-12);
             position: relative;
             overflow: hidden;
-            min-height: 100vh;
+            min-height: 70vh;
             display: flex;
             align-items: center;
         }
 
+        /* Creative Background with African Students */
         .hero::before {
             content: '';
+            position: absolute;
+            top: 0;
+            right: 0;
+            width: 50%;
+            height: 100%;
+            background: 
+                linear-gradient(
+                    135deg,
+                    rgba(30, 58, 138, 0.4) 0%,
+                    rgba(59, 130, 246, 0.3) 50%,
+                    rgba(245, 158, 11, 0.2) 100%
+                ),
+                url('assets/studying.jpg'),
+                linear-gradient(135deg, #1e3a8a 0%, #3b82f6 100%);
+            background-size: cover, cover, 100% 100%;
+            background-position: center, center, center;
+            background-repeat: no-repeat, no-repeat, no-repeat;
+            z-index: 1;
+            clip-path: polygon(20% 0%, 100% 0%, 100% 100%, 0% 100%);
+            opacity: 0.8;
+        }
+
+        /* Slanted overlay for smooth transition */
+        .hero::after {
+            content: '';
+            position: absolute;
+            top: 0;
+            right: 0;
+            width: 55%;
+            height: 100%;
+            background: linear-gradient(
+                45deg,
+                rgba(30, 58, 138, 0.6) 0%,
+                rgba(59, 130, 246, 0.4) 50%,
+                transparent 100%
+            );
+            z-index: 2;
+            clip-path: polygon(15% 0%, 100% 0%, 100% 100%, 0% 100%);
+        }
+
+        /* Decorative elements */
+        .hero .hero-decoration {
             position: absolute;
             top: 0;
             left: 0;
             right: 0;
             bottom: 0;
-            background: url('data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><defs><pattern id="grid" width="10" height="10" patternUnits="userSpaceOnUse"><path d="M 10 0 L 0 0 0 10" fill="none" stroke="rgba(255,255,255,0.1)" stroke-width="0.5"/></pattern></defs><rect width="100" height="100" fill="url(%23grid)"/></svg>');
-            opacity: 0.3;
-            animation: float 20s ease-in-out infinite;
+            background: url('data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><defs><pattern id="books" width="20" height="20" patternUnits="userSpaceOnUse"><circle cx="10" cy="10" r="1" fill="rgba(255,255,255,0.1)"/></pattern></defs><rect width="100" height="100" fill="url(%23books)"/></svg>');
+            opacity: 0.2;
+            animation: float 25s ease-in-out infinite;
+            z-index: 0;
         }
 
         @keyframes float {
-            0%, 100% { transform: translateY(0px) rotate(0deg); }
-            33% { transform: translateY(-10px) rotate(1deg); }
-            66% { transform: translateY(5px) rotate(-1deg); }
+            0%, 100% { transform: translateY(0px) translateX(0px) rotate(0deg); }
+            25% { transform: translateY(-15px) translateX(5px) rotate(1deg); }
+            50% { transform: translateY(0px) translateX(-5px) rotate(0deg); }
+            75% { transform: translateY(10px) translateX(3px) rotate(-1deg); }
         }
 
         .hero-content {
             position: relative;
-            z-index: 1;
+            z-index: 10;
             max-width: 900px;
             margin: 0 auto;
-            animation: slideInUp 0.8s ease-out;
+            text-align: left;
+            padding-left: var(--space-6);
+            animation: slideInLeft 1s ease-out;
         }
 
-        @keyframes slideInUp {
+        @keyframes slideInLeft {
             from {
                 opacity: 0;
-                transform: translateY(30px);
+                transform: translateX(-50px);
             }
             to {
                 opacity: 1;
-                transform: translateY(0);
+                transform: translateX(0);
             }
         }
 
@@ -441,7 +487,12 @@ function formatCurrency($amount) {
             margin-bottom: var(--space-6);
             line-height: 1.1;
             letter-spacing: -0.025em;
-            text-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+            text-shadow: 0 4px 8px rgba(0, 0, 0, 0.3);
+            max-width: 70%;
+            background: linear-gradient(135deg, #ffffff 0%, #f0f9ff 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
         }
 
         .hero p {
@@ -449,35 +500,44 @@ function formatCurrency($amount) {
             margin-bottom: var(--space-8);
             opacity: 0.95;
             line-height: 1.7;
-            max-width: 700px;
-            margin-left: auto;
-            margin-right: auto;
-            margin-bottom: var(--space-8);
+            max-width: 65%;
         }
 
         .hero-buttons {
             display: flex;
             gap: var(--space-4);
-            justify-content: center;
+            justify-content: flex-start;
             flex-wrap: wrap;
+            margin-top: var(--space-4);
         }
 
         .hero-buttons .btn {
-            animation: fadeInScale 0.8s ease-out 0.3s both;
+            animation: fadeInScale 0.8s ease-out 0.6s both;
+            box-shadow: 0 4px 14px rgba(0, 0, 0, 0.2);
+            border: 2px solid rgba(255, 255, 255, 0.2);
+            backdrop-filter: blur(10px);
+            font-weight: 600;
+            letter-spacing: 0.5px;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
         }
 
         .hero-buttons .btn:nth-child(2) {
-            animation-delay: 0.5s;
+            animation-delay: 0.8s;
+        }
+
+        .hero-buttons .btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 8px 25px rgba(0, 0, 0, 0.3);
         }
 
         @keyframes fadeInScale {
             from {
                 opacity: 0;
-                transform: scale(0.8);
+                transform: scale(0.8) translateY(20px);
             }
             to {
                 opacity: 1;
-                transform: scale(1);
+                transform: scale(1) translateY(0);
             }
         }
 
@@ -1028,22 +1088,41 @@ function formatCurrency($amount) {
             }
             
             .hero {
-                padding: var(--space-24) 0 var(--space-16);
-                min-height: 80vh;
+                padding: var(--space-12) 0 var(--space-8);
+                min-height: 60vh;
+            }
+
+            /* Adjust background image for tablets */
+            .hero::before {
+                width: 60%;
+                clip-path: polygon(30% 0%, 100% 0%, 100% 100%, 10% 100%);
+            }
+
+            .hero::after {
+                width: 65%;
+                clip-path: polygon(25% 0%, 100% 0%, 100% 100%, 5% 100%);
+            }
+
+            .hero-content {
+                text-align: center;
+                padding-left: 0;
             }
             
             .hero h2 {
                 font-size: var(--font-size-4xl);
+                max-width: 100%;
             }
 
             .hero p {
                 font-size: var(--font-size-lg);
+                max-width: 100%;
             }
             
             .hero-buttons {
                 flex-direction: column;
                 gap: var(--space-3);
                 align-items: center;
+                justify-content: center;
             }
 
             .hero-buttons .btn {
@@ -1089,6 +1168,34 @@ function formatCurrency($amount) {
         @media (max-width: 480px) {
             .container {
                 padding: 0 var(--space-4);
+            }
+
+            /* Mobile background image adjustments */
+            .hero::before {
+                width: 100%;
+                clip-path: none;
+                opacity: 0.3;
+                background-position: center top;
+            }
+
+            .hero::after {
+                width: 100%;
+                clip-path: none;
+                background: linear-gradient(
+                    180deg,
+                    rgba(30, 58, 138, 0.8) 0%,
+                    rgba(59, 130, 246, 0.6) 50%,
+                    rgba(245, 158, 11, 0.4) 100%
+                );
+            }
+
+            .hero-content {
+                text-align: center;
+                padding: var(--space-6);
+                background: rgba(0, 0, 0, 0.3);
+                border-radius: var(--radius-2xl);
+                backdrop-filter: blur(10px);
+                margin: var(--space-4);
             }
 
             .section-title {
@@ -1269,11 +1376,12 @@ function formatCurrency($amount) {
         </div>
     </header>
 
-    <!-- Hero Section -->
+    <!-- Hero Section with African Students Background -->
     <section class="hero">
+        <div class="hero-decoration"></div>
         <div class="container hero-content">
             <h2>Empowering Education Through CDF Scholarships</h2>
-            <p>The Moiben CDF Scholarship System provides educational support to help students in Moiben Constituency achieve their academic goals.</p>
+            <p>The Moiben CDF Scholarship System provides educational support to help students in Moiben Constituency achieve their academic goals and build a brighter future for Kenya.</p>
             <div class="hero-buttons">
                 <?php if(!isLoggedIn()): ?>
                     <a href="register.php" class="btn btn-accent">Apply for Scholarship</a>

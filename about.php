@@ -22,21 +22,84 @@ define('CURRENCY', 'KES');
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>About Us - <?php echo SITE_NAME; ?></title>
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.3/css/all.min.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
     <style>
-        /* Global Styles */
+        /* ===== ENHANCED ABOUT PAGE STYLES - DASHBOARD MATCHING ===== */
         :root {
-            --primary-color: #1e40af; /* Deep blue */
-            --secondary-color: #0ea5e9; /* Sky blue */
-            --accent-color: #f97316; /* Orange */
+            /* Enhanced Color System - Dashboard Matching */
+            --primary-color: #1e3a8a; /* Deep royal blue */
+            --secondary-color: #3b82f6; /* Bright blue */
+            --accent-color: #f59e0b; /* Golden yellow */
+            --success-color: #10b981; /* Emerald green */
+            --warning-color: #f59e0b; /* Amber */
+            --danger-color: #ef4444; /* Red */
+            --info-color: #06b6d4; /* Cyan */
+            
+            /* Neutral Colors */
+            --gray-50: #f9fafb;
+            --gray-100: #f3f4f6;
+            --gray-200: #e5e7eb;
+            --gray-300: #d1d5db;
+            --gray-400: #9ca3af;
+            --gray-500: #6b7280;
+            --gray-600: #4b5563;
+            --gray-700: #374151;
+            --gray-800: #1f2937;
+            --gray-900: #111827;
+            
+            /* Legacy Support */
             --light-color: #f8fafc;
             --dark-color: #0f172a;
-            --success-color: #22c55e;
-            --warning-color: #eab308;
-            --danger-color: #ef4444;
             --text-color: #334155;
+            
+            /* Typography */
+            --font-family-base: 'Inter', 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            --font-size-xs: 0.75rem;
+            --font-size-sm: 0.875rem;
+            --font-size-base: 1rem;
+            --font-size-lg: 1.125rem;
+            --font-size-xl: 1.25rem;
+            --font-size-2xl: 1.5rem;
+            --font-size-3xl: 1.875rem;
+            --font-size-4xl: 2.25rem;
+            --font-size-5xl: 3rem;
+            --font-size-6xl: 3.75rem;
+            
+            /* Spacing */
+            --space-1: 0.25rem;
+            --space-2: 0.5rem;
+            --space-3: 0.75rem;
+            --space-4: 1rem;
+            --space-5: 1.25rem;
+            --space-6: 1.5rem;
+            --space-8: 2rem;
+            --space-10: 2.5rem;
+            --space-12: 3rem;
+            --space-16: 4rem;
+            --space-20: 5rem;
+            --space-24: 6rem;
+            --space-32: 8rem;
+            
+            /* Border Radius */
             --border-radius: 8px;
+            --radius-sm: 0.375rem;
+            --radius-md: 0.5rem;
+            --radius-lg: 0.75rem;
+            --radius-xl: 1rem;
+            --radius-2xl: 1.5rem;
+            --radius-3xl: 2rem;
+            
+            /* Shadows */
+            --shadow-sm: 0 1px 2px 0 rgba(0, 0, 0, 0.05);
+            --shadow-md: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
+            --shadow-lg: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.05);
+            --shadow-xl: 0 20px 25px -5px rgba(0, 0, 0, 0.1), 0 10px 10px -5px rgba(0, 0, 0, 0.04);
+            --shadow-2xl: 0 25px 50px -12px rgba(0, 0, 0, 0.25);
             --box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
+            
+            /* Transitions */
+            --transition-all: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            --transition-colors: color 0.3s cubic-bezier(0.4, 0, 0.2, 1), background-color 0.3s cubic-bezier(0.4, 0, 0.2, 1), border-color 0.3s cubic-bezier(0.4, 0, 0.2, 1);
         }
 
         * {
@@ -46,7 +109,7 @@ define('CURRENCY', 'KES');
         }
 
         body {
-            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            font-family: var(--font-family-base);
             line-height: 1.6;
             color: var(--text-color);
             background-color: #f1f5f9;
@@ -140,28 +203,34 @@ define('CURRENCY', 'KES');
             z-index: 100;
         }
 
-        /* Admin Login Styles */
+        /* Enhanced Admin Login Styles */
         .admin-login-container {
             position: absolute;
             top: 0;
             right: 0;
-            z-index: 101;
-            padding: 5px 15px;
-            background-color: var(--primary-color);
-            border-bottom-left-radius: 8px;
+            z-index: 1001;
+            padding: var(--space-2) var(--space-4);
+            background: linear-gradient(135deg, var(--primary-color), var(--secondary-color));
+            border-bottom-left-radius: var(--radius-lg);
+            border-bottom-right-radius: var(--radius-lg);
+            box-shadow: var(--shadow-md);
         }
 
         .admin-login-link {
             color: white;
-            font-size: 0.85rem;
+            font-size: var(--font-size-xs);
+            font-weight: 500;
             display: flex;
             align-items: center;
-            gap: 5px;
+            gap: var(--space-2);
+            padding: var(--space-1) var(--space-2);
+            border-radius: var(--radius-md);
+            transition: var(--transition-all);
         }
 
         .admin-login-link:hover {
-            color: var(--light-color);
-            text-decoration: underline;
+            background: rgba(255, 255, 255, 0.1);
+            transform: translateY(-1px);
         }
 
         .header-container {
@@ -735,7 +804,6 @@ define('CURRENCY', 'KES');
                 <ul>
                     <li><a href="index.php">Home</a></li>
                     <li><a href="about.php" class="active">About Us</a></li>
-                    <li><a href="calculator.php">Loan Calculator</a></li>
                     <li><a href="contact.php">Contact Us</a></li>
                     <?php if(isLoggedIn()): ?>
                         <?php if(isAdmin()): ?>
@@ -934,7 +1002,6 @@ define('CURRENCY', 'KES');
                     <ul>
                         <li><a href="index.php">Home</a></li>
                         <li><a href="about.php">About Us</a></li>
-                        <li><a href="calculator.php">Scholarship Calculator</a></li>
                         <li><a href="contact.php">Contact Us</a></li>
                         <li><a href="register.php">Apply for Scholarship</a></li>
                         <li><a href="login.php">Login</a></li>

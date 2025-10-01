@@ -568,35 +568,6 @@ if ($_SERVER["REQUEST_METHOD"] == "POST" && isset($_POST['make_payment'])) {
             margin-bottom: 10px;
         }
 
-        /* EMI Calculator Styles */
-        .emi-details {
-            background-color: #f8fafc;
-            border-radius: var(--border-radius);
-            padding: 20px;
-            margin-top: 20px;
-        }
-        
-        .emi-row {
-            display: flex;
-            justify-content: space-between;
-            padding: 10px 0;
-            border-bottom: 1px solid #e2e8f0;
-        }
-        
-        .emi-row:last-child {
-            border-bottom: none;
-        }
-        
-        .emi-label {
-            font-weight: 600;
-            color: var(--dark-color);
-        }
-        
-        .emi-value {
-            color: var(--primary-color);
-            font-weight: 600;
-        }
-
         /* Footer */
         footer {
             background-color: var(--dark-color);
@@ -691,7 +662,6 @@ if ($_SERVER["REQUEST_METHOD"] == "POST" && isset($_POST['make_payment'])) {
                 <ul>
                     <li><a href="../index.php">Home</a></li>
                     <li><a href="../about.php">About Us</a></li>
-                    <li><a href="../calculator.php">Scholarship Calculator</a></li>
                     <li><a href="../contact.php">Contact Us</a></li>
                     <li><a href="../logout.php">Logout</a></li>
                 </ul>
@@ -757,7 +727,7 @@ if ($_SERVER["REQUEST_METHOD"] == "POST" && isset($_POST['make_payment'])) {
                                 <?php 
                                 mysqli_data_seek($active_scholarships_result, 0);
                                 while ($scholarship = mysqli_fetch_assoc($active_scholarships_result)): 
-                                    // Calculate EMI details
+                                    // Calculate payment details
                                     $principal = $scholarship['scholarship_amount'];
                                     $rate = $scholarship['interest_rate'] / 100 / 12; // Monthly interest rate
                                     $time = $scholarship['repayment_period'] * 12; // Total months
@@ -772,50 +742,17 @@ if ($_SERVER["REQUEST_METHOD"] == "POST" && isset($_POST['make_payment'])) {
                                     $remaining = $scholarship['total_payment'] - $total_paid;
                                     if ($remaining < 0) $remaining = 0;
                                 ?>
-                                    <option value="<?php echo $scholarship['id']; ?>" data-amount="<?php echo $emi; ?>" data-total="<?php echo $scholarship['total_payment']; ?>" data-paid="<?php echo $total_paid; ?>" data-remaining="<?php echo $remaining; ?>" data-principal="<?php echo $principal; ?>" data-rate="<?php echo $scholarship['interest_rate']; ?>" data-time="<?php echo $scholarship['repayment_period']; ?>">
+                                    <option value="<?php echo $scholarship['id']; ?>">
                                         #SCHOLARSHIP-<?php echo $scholarship['id']; ?> - <?php echo $scholarship['purpose']; ?> (<?php echo formatCurrency($scholarship['scholarship_amount']); ?>)
                                     </option>
                                 <?php endwhile; ?>
                             </select>
                         </div>
                         
-                        <div id="emi-calculator" style="display: none;">
-                            <div class="emi-details">
-                                <div class="emi-row">
-                                    <div class="emi-label">Scholarship Amount:</div>
-                                    <div class="emi-value" id="scholarship-amount"></div>
-                                </div>
-                                <div class="emi-row">
-                                    <div class="emi-label">Interest Rate:</div>
-                                    <div class="emi-value" id="interest-rate"></div>
-                                </div>
-                                <div class="emi-row">
-                                    <div class="emi-label">Scholarship Term:</div>
-                                    <div class="emi-value" id="scholarship-term"></div>
-                                </div>
-                                <div class="emi-row">
-                                    <div class="emi-label">Monthly Payment (EMI):</div>
-                                    <div class="emi-value" id="monthly-payment"></div>
-                                </div>
-                                <div class="emi-row">
-                                    <div class="emi-label">Total Payment Amount:</div>
-                                    <div class="emi-value" id="total-payment"></div>
-                                </div>
-                                <div class="emi-row">
-                                    <div class="emi-label">Total Paid So Far:</div>
-                                    <div class="emi-value" id="total-paid"></div>
-                                </div>
-                                <div class="emi-row">
-                                    <div class="emi-label">Remaining Balance:</div>
-                                    <div class="emi-value" id="remaining-balance"></div>
-                                </div>
-                            </div>
-                        </div>
-                        
                         <div class="form-group">
                             <label for="amount">Payment Amount (<?php echo CURRENCY; ?>)</label>
                             <input type="number" id="amount" name="amount" class="form-control" min="1" step="0.01" required>
-                            <div class="form-text">Enter the amount you wish to pay. Recommended: Your monthly EMI amount.</div>
+                            <div class="form-text">Enter the amount you wish to pay.</div>
                         </div>
                         
                         <div class="form-group">
@@ -1000,54 +937,6 @@ if ($_SERVER["REQUEST_METHOD"] == "POST" && isset($_POST['make_payment'])) {
                         mpesaInstructions.classList.remove('show');
                     }
                 });
-            });
-            
-            // EMI Calculator
-            const scholarshipSelect = document.getElementById('scholarship_id');
-            const emiCalculator = document.getElementById('emi-calculator');
-            const amountInput = document.getElementById('amount');
-            
-            // EMI details elements
-            const scholarshipAmountEl = document.getElementById('scholarship-amount');
-            const interestRateEl = document.getElementById('interest-rate');
-            const scholarshipTermEl = document.getElementById('scholarship-term');
-            const monthlyPaymentEl = document.getElementById('monthly-payment');
-            const totalPaymentEl = document.getElementById('total-payment');
-            const totalPaidEl = document.getElementById('total-paid');
-            const remainingBalanceEl = document.getElementById('remaining-balance');
-            
-            scholarshipSelect.addEventListener('change', function() {
-                const selectedOption = this.options[this.selectedIndex];
-                
-                if (selectedOption.value) {
-                    // Get scholarship details from data attributes
-                    const emi = parseFloat(selectedOption.getAttribute('data-amount'));
-                    const totalPayment = parseFloat(selectedOption.getAttribute('data-total'));
-                    const totalPaid = parseFloat(selectedOption.getAttribute('data-paid'));
-                    const remaining = parseFloat(selectedOption.getAttribute('data-remaining'));
-                    const principal = parseFloat(selectedOption.getAttribute('data-principal'));
-                    const rate = parseFloat(selectedOption.getAttribute('data-rate'));
-                    const time = parseFloat(selectedOption.getAttribute('data-time'));
-                    
-                    // Set default payment amount to EMI
-                    amountInput.value = emi.toFixed(2);
-                    
-                    // Update EMI calculator details
-                    scholarshipAmountEl.textContent = '<?php echo CURRENCY; ?> ' + principal.toFixed(2);
-                    interestRateEl.textContent = rate.toFixed(2) + '% per annum';
-                    scholarshipTermEl.textContent = time + ' years';
-                    monthlyPaymentEl.textContent = '<?php echo CURRENCY; ?> ' + emi.toFixed(2);
-                    totalPaymentEl.textContent = '<?php echo CURRENCY; ?> ' + totalPayment.toFixed(2);
-                    totalPaidEl.textContent = '<?php echo CURRENCY; ?> ' + totalPaid.toFixed(2);
-                    remainingBalanceEl.textContent = '<?php echo CURRENCY; ?> ' + remaining.toFixed(2);
-                    
-                    // Show EMI calculator
-                    emiCalculator.style.display = 'block';
-                } else {
-                    // Hide EMI calculator if no scholarship selected
-                    emiCalculator.style.display = 'none';
-                    amountInput.value = '';
-                }
             });
             
             // Form validation

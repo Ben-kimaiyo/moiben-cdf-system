@@ -65,43 +65,54 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Login - <?php echo SITE_NAME; ?></title>
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
-    <link rel="stylesheet" href="assets/css/style.css">
     <style>
-        /* ===== ENHANCED LOGIN PAGE STYLES ===== */
+        /* ===== ENHANCED LOGIN PAGE STYLES - DASHBOARD MATCHING ===== */
         :root {
-            /* Color Palette - Professional Scholarship Theme */
-            --primary-color: #1e3a8a; /* Deep professional blue */
-            --secondary-color: #3b82f6; /* Bright blue */
+            /* Enhanced Color System - Dashboard Matching */
+            --primary-color: #1e3a8a; /* Deep royal blue */
+            --secondary-color: #0ea5e9; /* Sky blue */
             --accent-color: #f59e0b; /* Golden yellow */
-            --success-color: #10b981; /* Emerald green */
+            --success-color: #10b981; /* Emerald */
             --warning-color: #f59e0b; /* Amber */
             --danger-color: #ef4444; /* Red */
             --info-color: #06b6d4; /* Cyan */
             
-            /* Neutral Colors */
-            --gray-50: #f9fafb;
-            --gray-100: #f3f4f6;
-            --gray-200: #e5e7eb;
-            --gray-300: #d1d5db;
-            --gray-400: #9ca3af;
-            --gray-500: #6b7280;
-            --gray-600: #4b5563;
-            --gray-700: #374151;
-            --gray-800: #1f2937;
-            --gray-900: #111827;
+            /* Neutral Palette */
+            --white: #ffffff;
+            --gray-50: #f8fafc;
+            --gray-100: #f1f5f9;
+            --gray-200: #e2e8f0;
+            --gray-300: #cbd5e1;
+            --gray-400: #94a3b8;
+            --gray-500: #64748b;
+            --gray-600: #475569;
+            --gray-700: #334155;
+            --gray-800: #1e293b;
+            --gray-900: #0f172a;
             
-            /* Typography */
-            --font-family-base: 'Inter', 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
-            --font-size-xs: 0.75rem;
-            --font-size-sm: 0.875rem;
-            --font-size-base: 1rem;
-            --font-size-lg: 1.125rem;
-            --font-size-xl: 1.25rem;
-            --font-size-2xl: 1.5rem;
-            --font-size-3xl: 1.875rem;
-            --font-size-4xl: 2.25rem;
+            /* Typography System */
+            --font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            --text-xs: 0.75rem;
+            --text-sm: 0.875rem;
+            --text-base: 1rem;
+            --text-lg: 1.125rem;
+            --text-xl: 1.25rem;
+            --text-2xl: 1.5rem;
+            --text-3xl: 1.875rem;
+            --text-4xl: 2.25rem;
             
-            /* Spacing */
+            /* Font Weights */
+            --font-weight-normal: 400;
+            --font-weight-medium: 500;
+            --font-weight-semibold: 600;
+            --font-weight-bold: 700;
+            
+            /* Text Colors */
+            --text-primary: var(--gray-900);
+            --text-secondary: var(--gray-700);
+            --text-muted: var(--gray-500);
+            
+            /* Spacing System */
             --space-1: 0.25rem;
             --space-2: 0.5rem;
             --space-3: 0.75rem;
@@ -112,16 +123,15 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
             --space-10: 2.5rem;
             --space-12: 3rem;
             --space-16: 4rem;
-            --space-20: 5rem;
             
             /* Border Radius */
-            --radius-sm: 0.375rem;
-            --radius-md: 0.5rem;
-            --radius-lg: 0.75rem;
-            --radius-xl: 1rem;
-            --radius-2xl: 1.5rem;
+            --border-radius: 12px;
+            --border-radius-sm: 8px;
+            --border-radius-lg: 16px;
+            --border-radius-xl: 20px;
+            --border-radius-full: 9999px;
             
-            /* Shadows */
+            /* Enhanced Shadows */
             --shadow-sm: 0 1px 2px 0 rgba(0, 0, 0, 0.05);
             --shadow-md: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
             --shadow-lg: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.05);
@@ -129,8 +139,8 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
             --shadow-2xl: 0 25px 50px -12px rgba(0, 0, 0, 0.25);
             
             /* Transitions */
-            --transition-all: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
-            --transition-colors: color 0.3s cubic-bezier(0.4, 0, 0.2, 1), background-color 0.3s cubic-bezier(0.4, 0, 0.2, 1), border-color 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            --transition-normal: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            --transition-fast: all 0.15s cubic-bezier(0.4, 0, 0.2, 1);
         }
 
         /* ===== GLOBAL RESET & BASE STYLES ===== */
@@ -142,42 +152,57 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
 
         html {
             font-size: 16px;
-            line-height: 1.5;
+            line-height: 1.6;
             -webkit-font-smoothing: antialiased;
             -moz-osx-font-smoothing: grayscale;
         }
 
         body {
-            font-family: var(--font-family-base);
-            font-size: var(--font-size-base);
+            font-family: var(--font-family);
+            font-size: var(--text-base);
             line-height: 1.6;
-            color: var(--gray-700);
+            color: var(--text-primary);
             background: linear-gradient(135deg, var(--primary-color) 0%, var(--secondary-color) 50%, var(--accent-color) 100%);
             min-height: 100vh;
             display: flex;
             flex-direction: column;
+            overflow-x: hidden;
+        }
+
+        /* Enhanced Background Pattern */
+        body::before {
+            content: '';
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background-image: 
+                radial-gradient(circle at 25% 25%, rgba(255, 255, 255, 0.1) 0%, transparent 50%),
+                radial-gradient(circle at 75% 75%, rgba(255, 255, 255, 0.05) 0%, transparent 50%);
+            pointer-events: none;
+            z-index: 1;
         }
 
         /* ===== ENHANCED HEADER STYLES ===== */
         header {
             background: rgba(255, 255, 255, 0.95);
-            backdrop-filter: blur(10px);
-            border-bottom: 1px solid var(--gray-200);
+            backdrop-filter: blur(20px) saturate(180%);
+            -webkit-backdrop-filter: blur(20px) saturate(180%);
+            border-bottom: 1px solid rgba(255, 255, 255, 0.2);
             position: sticky;
             top: 0;
             z-index: 1000;
-            box-shadow: var(--shadow-sm);
+            box-shadow: var(--shadow-lg);
         }
 
         .header-container {
             display: flex;
             justify-content: space-between;
             align-items: center;
-            padding: var(--space-4) 0;
+            padding: var(--space-4) var(--space-6);
             max-width: 1200px;
             margin: 0 auto;
-            padding-left: var(--space-6);
-            padding-right: var(--space-6);
         }
 
         .logo {
@@ -187,15 +212,21 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
         }
 
         .logo i {
-            font-size: var(--font-size-3xl);
-            color: var(--primary-color);
+            font-size: var(--text-3xl);
+            background: linear-gradient(135deg, var(--primary-color) 0%, var(--secondary-color) 100%);
+            background-clip: text;
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
             filter: drop-shadow(0 2px 4px rgba(0, 0, 0, 0.1));
         }
 
         .logo h1 {
-            font-size: var(--font-size-xl);
-            font-weight: 700;
-            color: var(--primary-color);
+            font-size: var(--text-xl);
+            font-weight: var(--font-weight-bold);
+            background: linear-gradient(135deg, var(--primary-color) 0%, var(--secondary-color) 100%);
+            background-clip: text;
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
             letter-spacing: -0.025em;
         }
 
@@ -208,42 +239,58 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
 
         nav ul li a {
             text-decoration: none;
-            color: var(--gray-600);
-            font-weight: 500;
-            font-size: var(--font-size-sm);
+            color: var(--text-secondary);
+            font-weight: var(--font-weight-medium);
+            font-size: var(--text-sm);
             padding: var(--space-2) var(--space-4);
-            border-radius: var(--radius-md);
-            transition: var(--transition-all);
+            border-radius: var(--border-radius);
+            transition: var(--transition-normal);
             position: relative;
+        }
+
+        nav ul li a::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: linear-gradient(135deg, var(--primary-color) 0%, var(--secondary-color) 100%);
+            opacity: 0;
+            border-radius: var(--border-radius);
+            transition: opacity var(--transition-normal);
+            z-index: -1;
         }
 
         nav ul li a:hover,
         nav ul li a.active {
-            color: var(--primary-color);
-            background: var(--gray-100);
-            transform: translateY(-1px);
+            color: var(--white);
+            transform: translateY(-2px);
+            box-shadow: var(--shadow-md);
         }
 
-        nav ul li a.active {
-            background: var(--primary-color);
-            color: white;
-            box-shadow: var(--shadow-md);
+        nav ul li a:hover::before,
+        nav ul li a.active::before {
+            opacity: 1;
         }
 
         .mobile-menu-btn {
             display: none;
-            background: none;
-            border: none;
-            font-size: var(--font-size-xl);
+            background: rgba(255, 255, 255, 0.9);
+            backdrop-filter: blur(10px);
+            border: 2px solid var(--primary-color);
+            border-radius: var(--border-radius);
+            padding: var(--space-3);
+            font-size: var(--text-lg);
             color: var(--primary-color);
             cursor: pointer;
-            padding: var(--space-2);
-            border-radius: var(--radius-md);
-            transition: var(--transition-all);
+            transition: var(--transition-normal);
         }
 
         .mobile-menu-btn:hover {
-            background: var(--gray-100);
+            background: var(--primary-color);
+            color: var(--white);
+            transform: scale(1.05);
         }
 
         /* ===== ENHANCED LOGIN SECTION ===== */
@@ -252,111 +299,148 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
             display: flex;
             align-items: center;
             justify-content: center;
-            padding: var(--space-20) var(--space-6);
+            padding: var(--space-16) var(--space-6);
             position: relative;
+            z-index: 2;
         }
 
-        .login-section::before {
+        .login-container {
+            width: 100%;
+            max-width: 400px;
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(20px) saturate(180%);
+            -webkit-backdrop-filter: blur(20px) saturate(180%);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            border-radius: var(--border-radius-xl);
+            box-shadow: var(--shadow-2xl);
+            overflow: hidden;
+            position: relative;
+            animation: slideInUp 0.8s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        @keyframes slideInUp {
+            from {
+                opacity: 0;
+                transform: translateY(40px) scale(0.95);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0) scale(1);
+            }
+        }
+
+        .login-container::before {
             content: '';
             position: absolute;
             top: 0;
             left: 0;
             right: 0;
             bottom: 0;
-            background: url('data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><defs><pattern id="grid" width="10" height="10" patternUnits="userSpaceOnUse"><path d="M 10 0 L 0 0 0 10" fill="none" stroke="rgba(255,255,255,0.1)" stroke-width="0.5"/></pattern></defs><rect width="100" height="100" fill="url(%23grid)"/></svg>');
+            background-image: 
+                radial-gradient(circle at 25% 25%, rgba(30, 58, 138, 0.02) 0%, transparent 50%),
+                radial-gradient(circle at 75% 75%, rgba(14, 165, 233, 0.02) 0%, transparent 50%);
             pointer-events: none;
         }
 
-        .login-container {
-            width: 100%;
-            max-width: 420px;
-            background: rgba(255, 255, 255, 0.95);
-            backdrop-filter: blur(20px);
-            border: 1px solid rgba(255, 255, 255, 0.2);
-            border-radius: var(--radius-2xl);
-            box-shadow: var(--shadow-2xl);
-            overflow: hidden;
-            position: relative;
-            animation: slideInUp 0.6s ease-out;
-        }
-
-        @keyframes slideInUp {
-            from {
-                opacity: 0;
-                transform: translateY(30px);
-            }
-            to {
-                opacity: 1;
-                transform: translateY(0);
-            }
-        }
-
         .login-header {
-            background: linear-gradient(135deg, var(--primary-color), var(--secondary-color));
-            color: white;
+            background: linear-gradient(135deg, var(--primary-color) 0%, var(--secondary-color) 100%);
+            color: var(--white);
             text-align: center;
-            padding: var(--space-8) var(--space-6);
+            padding: var(--space-5) var(--space-4);
             position: relative;
+            overflow: hidden;
+        }
+
+        .login-header::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background-image: 
+                radial-gradient(circle at 25% 25%, rgba(255, 255, 255, 0.1) 0%, transparent 50%),
+                radial-gradient(circle at 75% 75%, rgba(255, 255, 255, 0.05) 0%, transparent 50%);
+            pointer-events: none;
         }
 
         .login-header::after {
             content: '';
             position: absolute;
-            bottom: -1px;
+            bottom: 0;
             left: 0;
             right: 0;
-            height: 2px;
+            height: 3px;
             background: var(--accent-color);
         }
 
         .login-title {
-            font-size: var(--font-size-2xl);
-            font-weight: 700;
-            margin-bottom: var(--space-2);
+            font-size: var(--text-xl);
+            font-weight: var(--font-weight-bold);
+            margin-bottom: var(--space-1);
             letter-spacing: -0.025em;
+            position: relative;
+            z-index: 1;
+            text-shadow: 0 2px 4px rgba(0, 0, 0, 0.2);
         }
 
         .login-subtitle {
-            font-size: var(--font-size-sm);
+            font-size: var(--text-sm);
             opacity: 0.9;
-            font-weight: 400;
+            font-weight: var(--font-weight-medium);
+            position: relative;
+            z-index: 1;
         }
 
         .login-body {
-            padding: var(--space-8) var(--space-6);
+            padding: var(--space-5) var(--space-4);
+            position: relative;
+            z-index: 1;
         }
 
         /* ===== ENHANCED FORM STYLES ===== */
         .form-group {
-            margin-bottom: var(--space-6);
+            margin-bottom: var(--space-4);
         }
 
         .form-group label {
             display: flex;
             align-items: center;
             gap: var(--space-2);
-            font-weight: 600;
-            color: var(--gray-700);
+            font-weight: var(--font-weight-semibold);
+            color: var(--text-primary);
             margin-bottom: var(--space-2);
-            font-size: var(--font-size-sm);
+            font-size: var(--text-sm);
+        }
+
+        .form-group label i {
+            color: var(--primary-color);
+            font-size: var(--text-base);
         }
 
         .form-control {
             width: 100%;
-            padding: var(--space-4) var(--space-4);
+            padding: var(--space-3) var(--space-4);
             border: 2px solid var(--gray-200);
-            border-radius: var(--radius-lg);
-            font-size: var(--font-size-base);
-            transition: var(--transition-all);
-            background: white;
-            color: var(--gray-700);
+            border-radius: var(--border-radius);
+            font-size: var(--text-base);
+            transition: var(--transition-normal);
+            background: rgba(255, 255, 255, 0.9);
+            backdrop-filter: blur(10px);
+            color: var(--text-primary);
+            font-family: var(--font-family);
         }
 
         .form-control:focus {
             outline: none;
             border-color: var(--primary-color);
-            box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.1);
+            box-shadow: 0 0 0 4px rgba(30, 58, 138, 0.1);
+            background: rgba(255, 255, 255, 1);
             transform: translateY(-1px);
+        }
+
+        .form-control:hover {
+            border-color: var(--gray-300);
         }
 
         .form-control::placeholder {
@@ -377,35 +461,41 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
             color: var(--gray-400);
             cursor: pointer;
             padding: var(--space-2);
-            border-radius: var(--radius-md);
-            transition: var(--transition-colors);
-            font-size: var(--font-size-sm);
+            border-radius: var(--border-radius-sm);
+            transition: var(--transition-normal);
+            font-size: var(--text-base);
         }
 
         .password-toggle:hover {
             color: var(--primary-color);
-            background: var(--gray-50);
+            background: rgba(30, 58, 138, 0.1);
         }
 
         .remember-me {
             display: flex;
             align-items: center;
             gap: var(--space-3);
-            margin-bottom: var(--space-6);
+            margin-bottom: var(--space-4);
+            padding: var(--space-2) var(--space-3);
+            background: rgba(248, 250, 252, 0.8);
+            backdrop-filter: blur(10px);
+            border-radius: var(--border-radius);
+            border: 1px solid var(--gray-200);
         }
 
         .remember-me input[type="checkbox"] {
-            width: var(--space-4);
-            height: var(--space-4);
+            width: var(--space-5);
+            height: var(--space-5);
             accent-color: var(--primary-color);
             cursor: pointer;
         }
 
         .remember-me label {
-            font-size: var(--font-size-sm);
-            color: var(--gray-600);
+            font-size: var(--text-sm);
+            color: var(--text-secondary);
             cursor: pointer;
             margin: 0;
+            font-weight: var(--font-weight-medium);
         }
 
         /* ===== ENHANCED BUTTON STYLES ===== */
@@ -413,26 +503,42 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
             display: inline-flex;
             align-items: center;
             justify-content: center;
-            gap: var(--space-2);
-            padding: var(--space-4) var(--space-6);
+            gap: var(--space-3);
+            padding: var(--space-5) var(--space-6);
             border: none;
-            border-radius: var(--radius-lg);
-            font-size: var(--font-size-base);
-            font-weight: 600;
+            border-radius: var(--border-radius);
+            font-size: var(--text-base);
+            font-weight: var(--font-weight-semibold);
             text-decoration: none;
             cursor: pointer;
-            transition: var(--transition-all);
+            transition: var(--transition-normal);
             position: relative;
             overflow: hidden;
+            font-family: var(--font-family);
+        }
+
+        .btn::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.2), transparent);
+            transition: left var(--transition-normal);
+        }
+
+        .btn:hover::before {
+            left: 100%;
         }
 
         .btn-primary {
-            background: linear-gradient(135deg, var(--primary-color), var(--secondary-color));
-            color: white;
-            box-shadow: var(--shadow-md);
+            background: linear-gradient(135deg, var(--primary-color) 0%, var(--secondary-color) 100%);
+            color: var(--white);
+            box-shadow: var(--shadow-lg);
             width: 100%;
-            padding: var(--space-5) var(--space-6);
-            font-size: var(--font-size-lg);
+            padding: var(--space-3) var(--space-4);
+            font-size: var(--text-base);
         }
 
         .btn-primary:hover {
@@ -444,25 +550,46 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
             transform: translateY(0);
         }
 
-        /* ===== ALERT STYLES ===== */
+        /* ===== ENHANCED ALERT STYLES ===== */
         .alert {
-            padding: var(--space-4);
-            border-radius: var(--radius-lg);
+            padding: var(--space-4) var(--space-5);
+            border-radius: var(--border-radius);
             margin-bottom: var(--space-6);
-            border: 1px solid;
-            font-size: var(--font-size-sm);
+            border: 1px solid transparent;
+            backdrop-filter: blur(10px);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .alert::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            opacity: 0.1;
+            pointer-events: none;
         }
 
         .alert-danger {
-            background: #fef2f2;
+            background: rgba(239, 68, 68, 0.1);
             color: #991b1b;
-            border-color: #fecaca;
+            border-color: rgba(239, 68, 68, 0.2);
+        }
+
+        .alert-danger::before {
+            background: linear-gradient(135deg, #ef4444 0%, #dc2626 100%);
         }
 
         .alert-success {
-            background: #f0fdf4;
+            background: rgba(34, 197, 94, 0.1);
             color: #166534;
-            border-color: #bbf7d0;
+            border-color: rgba(34, 197, 94, 0.2);
+        }
+
+        .alert-success::before {
+            background: linear-gradient(135deg, #22c55e 0%, #16a34a 100%);
         }
 
         .alert ul {
@@ -472,7 +599,8 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
 
         .alert li {
             position: relative;
-            padding-left: var(--space-4);
+            padding-left: var(--space-5);
+            font-weight: var(--font-weight-medium);
         }
 
         .alert li::before {
@@ -480,41 +608,60 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
             position: absolute;
             left: 0;
             color: currentColor;
+            font-weight: var(--font-weight-bold);
         }
 
-        /* ===== FOOTER STYLES ===== */
+        /* ===== FORM FOOTER STYLES ===== */
         .form-footer {
             text-align: center;
-            padding-top: var(--space-6);
+            padding-top: var(--space-4);
             border-top: 1px solid var(--gray-200);
-            margin-top: var(--space-6);
+            margin-top: var(--space-4);
         }
 
         .form-footer p {
-            color: var(--gray-600);
-            font-size: var(--font-size-sm);
+            color: var(--text-secondary);
+            font-size: var(--text-sm);
             margin-bottom: var(--space-2);
+            font-weight: var(--font-weight-medium);
         }
 
         .form-footer a {
             color: var(--primary-color);
             text-decoration: none;
-            font-weight: 600;
-            transition: var(--transition-colors);
+            font-weight: var(--font-weight-semibold);
+            transition: var(--transition-normal);
+            position: relative;
+        }
+
+        .form-footer a::after {
+            content: '';
+            position: absolute;
+            bottom: -2px;
+            left: 0;
+            width: 0;
+            height: 2px;
+            background: linear-gradient(135deg, var(--primary-color) 0%, var(--secondary-color) 100%);
+            transition: width var(--transition-normal);
         }
 
         .form-footer a:hover {
             color: var(--secondary-color);
-            text-decoration: underline;
         }
 
+        .form-footer a:hover::after {
+            width: 100%;
+        }
+
+        /* ===== ENHANCED FOOTER ===== */
         footer {
-            background: rgba(17, 24, 39, 0.95);
-            backdrop-filter: blur(10px);
+            background: linear-gradient(135deg, var(--gray-900) 0%, var(--gray-800) 100%);
             color: var(--gray-300);
             padding: var(--space-6) 0;
             text-align: center;
             border-top: 1px solid var(--gray-700);
+            position: relative;
+            z-index: 2;
         }
 
         footer .container {
@@ -523,26 +670,55 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
             padding: 0 var(--space-6);
         }
 
+        /* ===== LOADING STATE ===== */
+        .btn.loading {
+            pointer-events: none;
+            opacity: 0.8;
+        }
+
+        .btn.loading::after {
+            content: '';
+            width: 18px;
+            height: 18px;
+            border: 2px solid transparent;
+            border-top: 2px solid currentColor;
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+            margin-left: var(--space-2);
+        }
+
+        @keyframes spin {
+            to {
+                transform: rotate(360deg);
+            }
+        }
+
         /* ===== RESPONSIVE DESIGN ===== */
+        @media (max-width: 1024px) {
+            .login-container {
+                max-width: 420px;
+            }
+        }
+
         @media (max-width: 768px) {
             .header-container {
-                flex-direction: column;
-                gap: var(--space-4);
-                text-align: center;
-                position: relative;
-                padding-top: var(--space-16);
+                padding: var(--space-3) var(--space-4);
             }
 
             .mobile-menu-btn {
                 display: block;
-                position: absolute;
-                top: var(--space-4);
-                right: var(--space-6);
             }
 
             nav {
-                width: 100%;
                 display: none;
+                position: absolute;
+                top: 100%;
+                left: 0;
+                right: 0;
+                background: rgba(255, 255, 255, 0.95);
+                backdrop-filter: blur(20px);
+                border-top: 1px solid var(--gray-200);
+                padding: var(--space-4);
             }
 
             nav.show {
@@ -564,10 +740,12 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
             nav ul {
                 flex-direction: column;
                 gap: var(--space-2);
-                padding: var(--space-4);
-                background: var(--gray-50);
-                border-radius: var(--radius-lg);
-                margin-top: var(--space-4);
+            }
+
+            nav ul li a {
+                display: block;
+                padding: var(--space-3) var(--space-4);
+                text-align: center;
             }
 
             .login-section {
@@ -575,8 +753,7 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
             }
 
             .login-container {
-                max-width: 100%;
-                margin: 0 var(--space-4);
+                margin: 0 var(--space-2);
             }
 
             .login-header {
@@ -588,13 +765,21 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
             }
 
             .login-title {
-                font-size: var(--font-size-xl);
+                font-size: var(--text-xl);
             }
         }
 
         @media (max-width: 480px) {
+            .header-container {
+                padding: var(--space-3);
+            }
+
+            .logo h1 {
+                font-size: var(--text-lg);
+            }
+
             .login-container {
-                margin: 0 var(--space-2);
+                margin: 0 var(--space-1);
             }
 
             .form-group {
@@ -603,29 +788,6 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
 
             .btn-primary {
                 padding: var(--space-4) var(--space-5);
-            }
-        }
-
-        /* ===== LOADING STATE ===== */
-        .btn.loading {
-            pointer-events: none;
-            opacity: 0.7;
-        }
-
-        .btn.loading::after {
-            content: '';
-            width: 16px;
-            height: 16px;
-            border: 2px solid transparent;
-            border-top: 2px solid currentColor;
-            border-radius: 50%;
-            animation: spin 1s linear infinite;
-            margin-left: var(--space-2);
-        }
-
-        @keyframes spin {
-            to {
-                transform: rotate(360deg);
             }
         }
 
@@ -652,11 +814,11 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
     </style>
 </head>
 <body>
-    <!-- Header -->
+    <!-- Enhanced Header -->
     <header>
-        <div class="container header-container">
+        <div class="header-container">
             <div class="logo">
-                <i class="fas fa-graduation-cap" style="font-size: 2rem; color: var(--primary-color);"></i>
+                <i class="fas fa-graduation-cap"></i>
                 <h1><?php echo SITE_NAME; ?></h1>
             </div>
             <button class="mobile-menu-btn" id="mobile-menu-btn">
@@ -666,7 +828,6 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
                 <ul>
                     <li><a href="index.php">Home</a></li>
                     <li><a href="about.php">About Us</a></li>
-                    <li><a href="calculator.php">Loan Calculator</a></li>
                     <li><a href="contact.php">Contact Us</a></li>
                     <li><a href="login.php" class="active">Login</a></li>
                     <li><a href="register.php">Register</a></li>

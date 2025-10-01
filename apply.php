@@ -699,7 +699,6 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
                 <ul>
                     <li><a href="../index.php">Home</a></li>
                     <li><a href="../about.php">About Us</a></li>
-                    <li><a href="../calculator.php">Loan Calculator</a></li>
                     <li><a href="../contact.php">Contact Us</a></li>
                     <li><a href="../logout.php">Logout</a></li>
                 </ul>
@@ -892,69 +891,6 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
                     </div>
                 </div>
             </form>
-            
-            <div class="form-card">
-                <h3 class="form-section-title">Loan Repayment Calculator</h3>
-                <p>Use this calculator to estimate your monthly repayments based on the loan amount and repayment period.</p>
-                
-                <div class="form-row">
-                    <div class="form-col">
-                        <div class="form-group">
-                            <label for="calc_loan_amount">Loan Amount (<?php echo CURRENCY; ?>)</label>
-                            <input type="number" id="calc_loan_amount" class="form-control" min="1000" max="<?php echo MAX_LOAN_AMOUNT; ?>" step="500" value="10000">
-                            <div class="form-text">Maximum loan amount: <?php echo formatCurrency(MAX_LOAN_AMOUNT); ?></div>
-                        </div>
-                    </div>
-                    <div class="form-col">
-                        <div class="form-group">
-                            <label for="calc_repayment_period">Repayment Period (Years)</label>
-                            <select id="calc_repayment_period" class="form-control">
-                                <option value="1">1 Year</option>
-                                <option value="2">2 Years</option>
-                                <option value="3" selected>3 Years</option>
-                                <option value="4">4 Years</option>
-                                <option value="5">5 Years</option>
-                            </select>
-                        </div>
-                    </div>
-                </div>
-                
-                <div class="form-group">
-                    <button type="button" id="calculate_btn" class="btn btn-accent">Calculate</button>
-                </div>
-                
-                <div id="calculation_results" style="margin-top: 20px; display: none;">
-                    <div class="form-section-title">Calculation Results</div>
-                    <div class="form-row">
-                        <div class="form-col">
-                            <div class="form-group">
-                                <label>Interest Rate</label>
-                                <div class="form-control" style="background-color: #f8fafc;">10% per annum</div>
-                            </div>
-                        </div>
-                        <div class="form-col">
-                            <div class="form-group">
-                                <label>Total Interest</label>
-                                <div class="form-control" id="total_interest" style="background-color: #f8fafc;"></div>
-                            </div>
-                        </div>
-                    </div>
-                    <div class="form-row">
-                        <div class="form-col">
-                            <div class="form-group">
-                                <label>Total Repayment</label>
-                                <div class="form-control" id="total_repayment" style="background-color: #f8fafc;"></div>
-                            </div>
-                        </div>
-                        <div class="form-col">
-                            <div class="form-group">
-                                <label>Monthly Repayment</label>
-                                <div class="form-control" id="monthly_repayment" style="background-color: #f8fafc;"></div>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-            </div>
         </div>
     </div>
 
@@ -1032,48 +968,6 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
                     } else {
                         feeStructureName.textContent = 'No file chosen';
                     }
-                });
-            }
-            
-            // Loan calculator
-            const calculateBtn = document.getElementById('calculate_btn');
-            const calculationResults = document.getElementById('calculation_results');
-            const totalInterest = document.getElementById('total_interest');
-            const totalRepayment = document.getElementById('total_repayment');
-            const monthlyRepayment = document.getElementById('monthly_repayment');
-            
-            if (calculateBtn) {
-                calculateBtn.addEventListener('click', function() {
-                    const loanAmount = parseFloat(document.getElementById('calc_loan_amount').value);
-                    const repaymentPeriod = parseInt(document.getElementById('calc_repayment_period').value);
-                    const interestRate = 10; // 10% per annum
-                    const maxLoanAmount = <?php echo MAX_LOAN_AMOUNT; ?>;
-                    
-                    if (isNaN(loanAmount) || loanAmount <= 0) {
-                        alert('Please enter a valid loan amount');
-                        return;
-                    }
-                    
-                    if (loanAmount > maxLoanAmount) {
-                        alert('Loan amount cannot exceed ' + maxLoanAmount);
-                        return;
-                    }
-                    
-                    // Calculate interest
-                    const interest = (loanAmount * interestRate * repaymentPeriod) / 100;
-                    
-                    // Calculate total repayment
-                    const repayment = loanAmount + interest;
-                    
-                    // Calculate monthly repayment
-                    const monthly = repayment / (repaymentPeriod * 12);
-                    
-                    // Display results
-                    totalInterest.textContent = '<?php echo CURRENCY; ?> ' + interest.toFixed(2);
-                    totalRepayment.textContent = '<?php echo CURRENCY; ?> ' + repayment.toFixed(2);
-                    monthlyRepayment.textContent = '<?php echo CURRENCY; ?> ' + monthly.toFixed(2);
-                    
-                    calculationResults.style.display = 'block';
                 });
             }
         });

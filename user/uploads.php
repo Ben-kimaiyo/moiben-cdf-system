@@ -624,7 +624,6 @@ if (isset($_GET['delete']) && is_numeric($_GET['delete'])) {
                 <ul>
                     <li><a href="../index.php">Home</a></li>
                     <li><a href="../about.php">About Us</a></li>
-                    <li><a href="../calculator.php">Loan Calculator</a></li>
                     <li><a href="../contact.php">Contact Us</a></li>
                     <li><a href="../logout.php">Logout</a></li>
                 </ul>
@@ -707,7 +706,6 @@ if (isset($_GET['delete']) && is_numeric($_GET['delete'])) {
                                             <?php endif; ?>
                                         </td>
                                         <td><?php echo $document['file_name']; ?></td>
-                                        <td><?php echo date('M d, Y h:  ?></td>
                                         <td><?php echo date('M d, Y h:i A', strtotime($document['uploaded_at'])); ?></td>
                                         <td>
                                             <a href="../<?php echo $document['file_path']; ?>" class="btn btn-primary btn-sm" target="_blank">
