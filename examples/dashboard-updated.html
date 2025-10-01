@@ -1,0 +1,347 @@
+<!DOCTYPE html>
+<html lang="en" class="<?php echo isset($_SESSION['dark_mode']) && $_SESSION['dark_mode'] ? 'dark-mode' : ''; ?>">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard - <?php echo SITE_NAME; ?></title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <link rel="stylesheet" href="/assets/css/app.css">
+</head>
+<body>
+    <!-- Header/Topbar -->
+    <header class="topbar">
+        <div class="container">
+            <div class="topbar-container">
+                <div class="topbar-brand">
+                    <i class="fas fa-graduation-cap"></i>
+                    <span><?php echo SITE_NAME; ?></span>
+                </div>
+                
+                <!-- Desktop Navigation -->
+                <nav class="topbar-nav hidden-tablet">
+                    <a href="../index.php">Home</a>
+                    <a href="../about.php">About</a>
+                    <a href="../calculator.php">Calculator</a>
+                    <a href="../contact.php">Contact</a>
+                    <button class="btn btn-ghost" data-theme-toggle aria-label="Toggle theme">
+                        <i class="fas fa-moon"></i>
+                    </button>
+                    <a href="../logout.php" class="btn btn-outline btn-sm">Logout</a>
+                </nav>
+                
+                <!-- Mobile Menu Toggle -->
+                <button class="btn btn-ghost hidden-desktop" data-sidebar-toggle>
+                    <i class="fas fa-bars"></i>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- Dashboard Layout -->
+    <div class="layout-dashboard">
+        <!-- Sidebar -->
+        <nav class="sidebar">
+            <!-- User Profile Section -->
+            <div class="sidebar-header">
+                <div class="sidebar-user">
+                    <div class="sidebar-avatar">
+                        <?php if (!empty($user['profile_image'])): ?>
+                            <img src="../uploads/profiles/<?php echo $user['profile_image']; ?>" alt="<?php echo $user['full_name']; ?>">
+                        <?php else: ?>
+                            <?php echo strtoupper(substr($user['full_name'], 0, 1)); ?>
+                        <?php endif; ?>
+                    </div>
+                    <div class="sidebar-user-info">
+                        <h4><?php echo $user['full_name']; ?></h4>
+                        <p><?php echo $user['email']; ?></p>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Navigation Menu -->
+            <ul class="sidebar-menu">
+                <li class="sidebar-menu-item">
+                    <a href="dashboard.php" class="sidebar-menu-link active">
+                        <i class="fas fa-tachometer-alt"></i>
+                        <span>Dashboard</span>
+                    </a>
+                </li>
+                <li class="sidebar-menu-item">
+                    <a href="apply.php" class="sidebar-menu-link">
+                        <i class="fas fa-graduation-cap"></i>
+                        <span>Apply for Scholarship</span>
+                    </a>
+                </li>
+                <li class="sidebar-menu-item">
+                    <a href="scholarships.php" class="sidebar-menu-link">
+                        <i class="fas fa-file-alt"></i>
+                        <span>My Scholarships</span>
+                    </a>
+                </li>
+                <li class="sidebar-menu-item">
+                    <a href="repayments.php" class="sidebar-menu-link">
+                        <i class="fas fa-credit-card"></i>
+                        <span>Repayments</span>
+                    </a>
+                </li>
+                <li class="sidebar-menu-item">
+                    <a href="profile.php" class="sidebar-menu-link">
+                        <i class="fas fa-user"></i>
+                        <span>My Profile</span>
+                    </a>
+                </li>
+                <li class="sidebar-menu-item">
+                    <a href="settings.php" class="sidebar-menu-link">
+                        <i class="fas fa-cog"></i>
+                        <span>Settings</span>
+                    </a>
+                </li>
+            </ul>
+        </nav>
+
+        <!-- Main Content -->
+        <main class="main-content">
+            <!-- Page Header -->
+            <div class="main-content-header">
+                <div>
+                    <h1 class="page-title">Dashboard</h1>
+                    <p class="page-subtitle">Welcome back, <?php echo $user['full_name']; ?>!</p>
+                </div>
+                <a href="apply.php" class="btn btn-primary">
+                    <i class="fas fa-plus"></i>
+                    Apply for Scholarship
+                </a>
+            </div>
+            
+            <!-- Alert Messages -->
+            <?php if (isset($_SESSION['success'])): ?>
+                <div class="alert alert-success alert-dismissible" data-auto-dismiss="5000">
+                    <i class="fas fa-check-circle"></i>
+                    <?php echo $_SESSION['success']; unset($_SESSION['success']); ?>
+                    <button class="alert-close" aria-label="Close">
+                        <i class="fas fa-times"></i>
+                    </button>
+                </div>
+            <?php endif; ?>
+            
+            <?php if (isset($_SESSION['error'])): ?>
+                <div class="alert alert-error alert-dismissible">
+                    <i class="fas fa-exclamation-circle"></i>
+                    <?php echo $_SESSION['error']; unset($_SESSION['error']); ?>
+                    <button class="alert-close" aria-label="Close">
+                        <i class="fas fa-times"></i>
+                    </button>
+                </div>
+            <?php endif; ?>
+            
+            <!-- Statistics Cards -->
+            <div class="grid grid-cols-auto gap-lg mb-2xl">
+                <div class="stat-card">
+                    <i class="fas fa-file-alt stat-card-icon text-primary"></i>
+                    <div class="stat-card-value"><?php echo $total_scholarships; ?></div>
+                    <div class="stat-card-label">Total Applications</div>
+                    <div class="stat-card-change positive">
+                        <i class="fas fa-arrow-up"></i> +3 this month
+                    </div>
+                </div>
+                
+                <div class="stat-card">
+                    <i class="fas fa-check-circle stat-card-icon text-success"></i>
+                    <div class="stat-card-value"><?php echo $active_scholarships; ?></div>
+                    <div class="stat-card-label">Active Scholarships</div>
+                    <div class="stat-card-change positive">
+                        <i class="fas fa-arrow-up"></i> +1 this week
+                    </div>
+                </div>
+                
+                <div class="stat-card">
+                    <i class="fas fa-money-bill-wave stat-card-icon text-accent"></i>
+                    <div class="stat-card-value"><?php echo formatCurrency($total_amount); ?></div>
+                    <div class="stat-card-label">Total Amount Received</div>
+                    <div class="stat-card-change">
+                        <i class="fas fa-minus"></i> No change
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Recent Scholarships Table -->
+            <div class="table-wrapper">
+                <div class="table-header">
+                    <h2 class="table-title">Recent Scholarship Applications</h2>
+                    <div class="flex gap-md">
+                        <button class="btn btn-outline btn-sm">
+                            <i class="fas fa-filter"></i>
+                            Filter
+                        </button>
+                        <a href="scholarships.php" class="btn btn-primary btn-sm">
+                            <i class="fas fa-eye"></i>
+                            View All
+                        </a>
+                    </div>
+                </div>
+                
+                <div class="table-responsive">
+                    <table class="table table-mobile-stack" data-sortable>
+                        <thead>
+                            <tr>
+                                <th data-sortable>Scholarship ID</th>
+                                <th data-sortable>Amount</th>
+                                <th>Academic Level</th>
+                                <th data-sortable>Application Date</th>
+                                <th>Status</th>
+                                <th class="no-print">Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <?php if (mysqli_num_rows($recent_scholarships_result) > 0): ?>
+                                <?php while ($scholarship = mysqli_fetch_assoc($recent_scholarships_result)): ?>
+                                    <tr>
+                                        <td class="text-semibold">
+                                            <?php echo !empty($scholarship['application_number']) ? $scholarship['application_number'] : '#SCH-'.$scholarship['id']; ?>
+                                        </td>
+                                        <td class="text-semibold">
+                                            <?php echo formatCurrency($scholarship['scholarship_amount']); ?>
+                                        </td>
+                                        <td>
+                                            <span class="badge bg-info text-white">
+                                                <?php echo ucfirst($scholarship['academic_level'] ?? 'Not specified'); ?>
+                                            </span>
+                                        </td>
+                                        <td>
+                                            <time datetime="<?php echo $scholarship['created_at']; ?>">
+                                                <?php echo date('M j, Y', strtotime($scholarship['created_at'])); ?>
+                                            </time>
+                                        </td>
+                                        <td>
+                                            <span class="badge status-<?php echo strtolower($scholarship['status']); ?>">
+                                                <i class="fas fa-<?php 
+                                                    echo $scholarship['status'] === 'approved' ? 'check' : 
+                                                        ($scholarship['status'] === 'rejected' ? 'times' : 
+                                                        ($scholarship['status'] === 'disbursed' ? 'money-bill-wave' : 'clock')); 
+                                                ?>"></i>
+                                                <?php echo ucfirst($scholarship['status']); ?>
+                                            </span>
+                                        </td>
+                                        <td class="no-print">
+                                            <div class="table-actions">
+                                                <a href="view-scholarship.php?id=<?php echo $scholarship['id']; ?>" 
+                                                   class="btn btn-primary btn-xs"
+                                                   title="View Details">
+                                                    <i class="fas fa-eye"></i>
+                                                    <span class="hidden-mobile">View</span>
+                                                </a>
+                                                <?php if ($scholarship['status'] === 'pending'): ?>
+                                                    <a href="edit-scholarship.php?id=<?php echo $scholarship['id']; ?>" 
+                                                       class="btn btn-outline btn-xs"
+                                                       title="Edit Application">
+                                                        <i class="fas fa-edit"></i>
+                                                        <span class="hidden-mobile">Edit</span>
+                                                    </a>
+                                                <?php endif; ?>
+                                            </div>
+                                        </td>
+                                    </tr>
+                                <?php endwhile; ?>
+                            <?php else: ?>
+                                <tr>
+                                    <td colspan="6" class="text-center text-muted p-2xl">
+                                        <div class="flex flex-col items-center gap-md">
+                                            <i class="fas fa-inbox text-3xl text-muted"></i>
+                                            <p class="mb-0">No scholarship applications found.</p>
+                                            <a href="apply.php" class="btn btn-primary btn-sm">
+                                                <i class="fas fa-plus"></i>
+                                                Apply for Your First Scholarship
+                                            </a>
+                                        </div>
+                                    </td>
+                                </tr>
+                            <?php endif; ?>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+            
+            <!-- Quick Actions Grid -->
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-lg mt-2xl">
+                <div class="card">
+                    <div class="card-body text-center">
+                        <i class="fas fa-graduation-cap text-3xl text-primary mb-lg"></i>
+                        <h3 class="card-title">New Application</h3>
+                        <p class="text-muted mb-lg">Start a new scholarship application with our guided process.</p>
+                        <a href="apply.php" class="btn btn-primary btn-full">
+                            Get Started
+                        </a>
+                    </div>
+                </div>
+                
+                <div class="card">
+                    <div class="card-body text-center">
+                        <i class="fas fa-calculator text-3xl text-secondary mb-lg"></i>
+                        <h3 class="card-title">Loan Calculator</h3>
+                        <p class="text-muted mb-lg">Calculate potential loan amounts and repayment schedules.</p>
+                        <a href="../calculator.php" class="btn btn-secondary btn-full">
+                            Calculate
+                        </a>
+                    </div>
+                </div>
+                
+                <div class="card">
+                    <div class="card-body text-center">
+                        <i class="fas fa-life-ring text-3xl text-accent mb-lg"></i>
+                        <h3 class="card-title">Need Help?</h3>
+                        <p class="text-muted mb-lg">Get support from our team or browse frequently asked questions.</p>
+                        <a href="../contact.php" class="btn btn-accent btn-full">
+                            Get Support
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <!-- Footer -->
+    <footer class="footer">
+        <div class="container">
+            <div class="footer-content">
+                <p>&copy; <?php echo date('Y'); ?> <?php echo SITE_NAME; ?>. All rights reserved.</p>
+                <p class="text-sm text-muted mt-sm">
+                    Empowering students through accessible education financing.
+                </p>
+            </div>
+        </div>
+    </footer>
+
+    <!-- JavaScript -->
+    <script src="/assets/js/app.js"></script>
+    <script>
+        // Page-specific JavaScript
+        document.addEventListener('DOMContentLoaded', function() {
+            // Auto-refresh statistics every 5 minutes
+            setInterval(function() {
+                // Could implement AJAX refresh of stats
+                console.log('Stats could be refreshed here');
+            }, 300000);
+            
+            // Add copy functionality to scholarship IDs
+            document.querySelectorAll('td:first-child').forEach(cell => {
+                if (cell.textContent.includes('#')) {
+                    cell.style.cursor = 'pointer';
+                    cell.title = 'Click to copy ID';
+                    cell.addEventListener('click', async function() {
+                        const id = this.textContent.trim();
+                        const success = await SLFS.Utils.copyToClipboard(id);
+                        if (success) {
+                            // Show temporary success indicator
+                            const originalText = this.innerHTML;
+                            this.innerHTML = '<i class="fas fa-check text-success"></i> Copied!';
+                            setTimeout(() => {
+                                this.innerHTML = originalText;
+                            }, 2000);
+                        }
+                    });
+                }
+            });
+        });
+    </script>
+</body>
+</html>

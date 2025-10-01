@@ -1,0 +1,471 @@
+<!DOCTYPE html>
+<html lang="en" class="<?php echo isset($_SESSION['dark_mode']) && $_SESSION['dark_mode'] ? 'dark-mode' : ''; ?>">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Scholarship Application - <?php echo SITE_NAME; ?></title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <link rel="stylesheet" href="/assets/css/app.css">
+</head>
+<body>
+    <!-- Header -->
+    <header class="topbar">
+        <div class="container">
+            <div class="topbar-container">
+                <div class="topbar-brand">
+                    <i class="fas fa-graduation-cap"></i>
+                    <span><?php echo SITE_NAME; ?></span>
+                </div>
+                <nav class="topbar-nav">
+                    <a href="dashboard.php">Dashboard</a>
+                    <a href="scholarships.php">My Scholarships</a>
+                    <button class="btn btn-ghost" data-theme-toggle>
+                        <i class="fas fa-moon"></i>
+                    </button>
+                    <a href="../logout.php" class="btn btn-outline btn-sm">Logout</a>
+                </nav>
+            </div>
+        </div>
+    </header>
+
+    <!-- Application Form Layout -->
+    <div class="layout">
+        <main class="main-content">
+            <div class="container-md">
+                <!-- Progress Indicator -->
+                <div class="card mb-2xl">
+                    <div class="card-body">
+                        <div class="flex items-center justify-between mb-lg">
+                            <h1 class="page-title mb-0">Scholarship Application</h1>
+                            <span class="badge bg-primary text-white">Step 1 of 3</span>
+                        </div>
+                        
+                        <!-- Progress Bar -->
+                        <div class="w-full bg-surface-secondary rounded-full h-2">
+                            <div class="bg-primary h-2 rounded-full transition-all" style="width: 33%"></div>
+                        </div>
+                        
+                        <div class="flex justify-between mt-md text-sm">
+                            <span class="text-primary font-medium">Personal Information</span>
+                            <span class="text-muted">Academic Details</span>
+                            <span class="text-muted">Financial Information</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Application Form -->
+                <form method="POST" enctype="multipart/form-data" data-validate class="space-y-2xl">
+                    <!-- Personal Information Section -->
+                    <div class="card">
+                        <div class="card-header">
+                            <h2 class="card-title">
+                                <i class="fas fa-user text-primary mr-sm"></i>
+                                Personal Information
+                            </h2>
+                            <p class="card-subtitle">Please provide your personal details</p>
+                        </div>
+                        
+                        <div class="card-body">
+                            <div class="form-grid">
+                                <div class="form-group">
+                                    <label for="full_name" class="form-label required">Full Name</label>
+                                    <input type="text" 
+                                           id="full_name" 
+                                           name="full_name" 
+                                           class="form-control" 
+                                           value="<?php echo isset($_POST['full_name']) ? $_POST['full_name'] : ''; ?>"
+                                           required>
+                                    <div class="form-help">Enter your full legal name as it appears on official documents</div>
+                                </div>
+
+                                <div class="form-group">
+                                    <label for="email" class="form-label required">Email Address</label>
+                                    <input type="email" 
+                                           id="email" 
+                                           name="email" 
+                                           class="form-control" 
+                                           value="<?php echo isset($_POST['email']) ? $_POST['email'] : ''; ?>"
+                                           required>
+                                    <div class="form-help">We'll use this to send important updates about your application</div>
+                                </div>
+
+                                <div class="form-group">
+                                    <label for="phone" class="form-label required">Phone Number</label>
+                                    <input type="tel" 
+                                           id="phone" 
+                                           name="phone" 
+                                           class="form-control" 
+                                           value="<?php echo isset($_POST['phone']) ? $_POST['phone'] : ''; ?>"
+                                           required>
+                                    <div class="form-help">Include country code (e.g., +254...)</div>
+                                </div>
+
+                                <div class="form-group">
+                                    <label for="id_number" class="form-label required">National ID Number</label>
+                                    <input type="text" 
+                                           id="id_number" 
+                                           name="id_number" 
+                                           class="form-control" 
+                                           value="<?php echo isset($_POST['id_number']) ? $_POST['id_number'] : ''; ?>"
+                                           required>
+                                    <div class="form-help">Your official government identification number</div>
+                                </div>
+
+                                <div class="form-group">
+                                    <label for="date_of_birth" class="form-label required">Date of Birth</label>
+                                    <input type="date" 
+                                           id="date_of_birth" 
+                                           name="date_of_birth" 
+                                           class="form-control" 
+                                           value="<?php echo isset($_POST['date_of_birth']) ? $_POST['date_of_birth'] : ''; ?>"
+                                           required>
+                                </div>
+
+                                <div class="form-group">
+                                    <label for="gender" class="form-label required">Gender</label>
+                                    <select id="gender" name="gender" class="form-control select" required>
+                                        <option value="">Select Gender</option>
+                                        <option value="male" <?php echo (isset($_POST['gender']) && $_POST['gender'] == 'male') ? 'selected' : ''; ?>>Male</option>
+                                        <option value="female" <?php echo (isset($_POST['gender']) && $_POST['gender'] == 'female') ? 'selected' : ''; ?>>Female</option>
+                                        <option value="other" <?php echo (isset($_POST['gender']) && $_POST['gender'] == 'other') ? 'selected' : ''; ?>>Other</option>
+                                    </select>
+                                </div>
+                            </div>
+
+                            <!-- Address Section -->
+                            <div class="mt-2xl">
+                                <h3 class="text-lg font-semibold mb-lg text-text">Address Information</h3>
+                                <div class="form-grid">
+                                    <div class="form-group">
+                                        <label for="county" class="form-label required">County</label>
+                                        <select id="county" name="county" class="form-control select" required>
+                                            <option value="">Select County</option>
+                                            <option value="nairobi" <?php echo (isset($_POST['county']) && $_POST['county'] == 'nairobi') ? 'selected' : ''; ?>>Nairobi</option>
+                                            <option value="mombasa" <?php echo (isset($_POST['county']) && $_POST['county'] == 'mombasa') ? 'selected' : ''; ?>>Mombasa</option>
+                                            <option value="elgeyo-marakwet" <?php echo (isset($_POST['county']) && $_POST['county'] == 'elgeyo-marakwet') ? 'selected' : ''; ?>>Elgeyo-Marakwet</option>
+                                            <!-- Add more counties -->
+                                        </select>
+                                    </div>
+
+                                    <div class="form-group">
+                                        <label for="sub_county" class="form-label required">Sub-County</label>
+                                        <input type="text" 
+                                               id="sub_county" 
+                                               name="sub_county" 
+                                               class="form-control" 
+                                               value="<?php echo isset($_POST['sub_county']) ? $_POST['sub_county'] : ''; ?>"
+                                               required>
+                                    </div>
+
+                                    <div class="form-group">
+                                        <label for="ward" class="form-label required">Ward</label>
+                                        <input type="text" 
+                                               id="ward" 
+                                               name="ward" 
+                                               class="form-control" 
+                                               value="<?php echo isset($_POST['ward']) ? $_POST['ward'] : ''; ?>"
+                                               required>
+                                    </div>
+
+                                    <div class="form-group">
+                                        <label for="location" class="form-label">Location/Village</label>
+                                        <input type="text" 
+                                               id="location" 
+                                               name="location" 
+                                               class="form-control" 
+                                               value="<?php echo isset($_POST['location']) ? $_POST['location'] : ''; ?>">
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Academic Information Section -->
+                    <div class="card">
+                        <div class="card-header">
+                            <h2 class="card-title">
+                                <i class="fas fa-graduation-cap text-secondary mr-sm"></i>
+                                Academic Information
+                            </h2>
+                            <p class="card-subtitle">Tell us about your educational background</p>
+                        </div>
+                        
+                        <div class="card-body">
+                            <div class="form-grid">
+                                <div class="form-group">
+                                    <label for="academic_level" class="form-label required">Academic Level</label>
+                                    <select id="academic_level" name="academic_level" class="form-control select" required>
+                                        <option value="">Select Level</option>
+                                        <option value="certificate" <?php echo (isset($_POST['academic_level']) && $_POST['academic_level'] == 'certificate') ? 'selected' : ''; ?>>Certificate</option>
+                                        <option value="diploma" <?php echo (isset($_POST['academic_level']) && $_POST['academic_level'] == 'diploma') ? 'selected' : ''; ?>>Diploma</option>
+                                        <option value="undergraduate" <?php echo (isset($_POST['academic_level']) && $_POST['academic_level'] == 'undergraduate') ? 'selected' : ''; ?>>Undergraduate</option>
+                                        <option value="postgraduate" <?php echo (isset($_POST['academic_level']) && $_POST['academic_level'] == 'postgraduate') ? 'selected' : ''; ?>>Postgraduate</option>
+                                    </select>
+                                </div>
+
+                                <div class="form-group">
+                                    <label for="field_of_study" class="form-label required">Field of Study</label>
+                                    <input type="text" 
+                                           id="field_of_study" 
+                                           name="field_of_study" 
+                                           class="form-control" 
+                                           value="<?php echo isset($_POST['field_of_study']) ? $_POST['field_of_study'] : ''; ?>"
+                                           placeholder="e.g., Computer Science, Medicine, Engineering"
+                                           required>
+                                </div>
+
+                                <div class="form-group">
+                                    <label for="institution" class="form-label required">Institution Name</label>
+                                    <input type="text" 
+                                           id="institution" 
+                                           name="institution" 
+                                           class="form-control" 
+                                           value="<?php echo isset($_POST['institution']) ? $_POST['institution'] : ''; ?>"
+                                           required>
+                                </div>
+
+                                <div class="form-group">
+                                    <label for="year_of_study" class="form-label required">Year of Study</label>
+                                    <select id="year_of_study" name="year_of_study" class="form-control select" required>
+                                        <option value="">Select Year</option>
+                                        <option value="1" <?php echo (isset($_POST['year_of_study']) && $_POST['year_of_study'] == '1') ? 'selected' : ''; ?>>Year 1</option>
+                                        <option value="2" <?php echo (isset($_POST['year_of_study']) && $_POST['year_of_study'] == '2') ? 'selected' : ''; ?>>Year 2</option>
+                                        <option value="3" <?php echo (isset($_POST['year_of_study']) && $_POST['year_of_study'] == '3') ? 'selected' : ''; ?>>Year 3</option>
+                                        <option value="4" <?php echo (isset($_POST['year_of_study']) && $_POST['year_of_study'] == '4') ? 'selected' : ''; ?>>Year 4</option>
+                                        <option value="5" <?php echo (isset($_POST['year_of_study']) && $_POST['year_of_study'] == '5') ? 'selected' : ''; ?>>Year 5</option>
+                                        <option value="6" <?php echo (isset($_POST['year_of_study']) && $_POST['year_of_study'] == '6') ? 'selected' : ''; ?>>Year 6</option>
+                                    </select>
+                                </div>
+
+                                <div class="form-group">
+                                    <label for="student_id" class="form-label">Student ID/Registration Number</label>
+                                    <input type="text" 
+                                           id="student_id" 
+                                           name="student_id" 
+                                           class="form-control" 
+                                           value="<?php echo isset($_POST['student_id']) ? $_POST['student_id'] : ''; ?>">
+                                </div>
+
+                                <div class="form-group">
+                                    <label for="gpa" class="form-label">Current GPA/Grade</label>
+                                    <input type="number" 
+                                           id="gpa" 
+                                           name="gpa" 
+                                           class="form-control" 
+                                           step="0.01" 
+                                           min="0" 
+                                           max="4.0"
+                                           value="<?php echo isset($_POST['gpa']) ? $_POST['gpa'] : ''; ?>">
+                                    <div class="form-help">Enter your current GPA (0.00 - 4.00 scale) or leave blank if not applicable</div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Financial Information Section -->
+                    <div class="card">
+                        <div class="card-header">
+                            <h2 class="card-title">
+                                <i class="fas fa-money-bill-wave text-accent mr-sm"></i>
+                                Financial Information
+                            </h2>
+                            <p class="card-subtitle">Help us understand your financial needs</p>
+                        </div>
+                        
+                        <div class="card-body">
+                            <div class="form-grid">
+                                <div class="form-group">
+                                    <label for="scholarship_amount" class="form-label required">Scholarship Amount Requested</label>
+                                    <div class="form-row">
+                                        <select class="form-control" style="max-width: 100px;">
+                                            <option>KES</option>
+                                        </select>
+                                        <input type="number" 
+                                               id="scholarship_amount" 
+                                               name="scholarship_amount" 
+                                               class="form-control" 
+                                               min="1000" 
+                                               max="500000"
+                                               value="<?php echo isset($_POST['scholarship_amount']) ? $_POST['scholarship_amount'] : ''; ?>"
+                                               required>
+                                    </div>
+                                    <div class="form-help">Amount between KES 1,000 and KES 500,000</div>
+                                </div>
+
+                                <div class="form-group">
+                                    <label for="purpose" class="form-label required">Purpose of Scholarship</label>
+                                    <select id="purpose" name="purpose" class="form-control select" required>
+                                        <option value="">Select Purpose</option>
+                                        <option value="tuition" <?php echo (isset($_POST['purpose']) && $_POST['purpose'] == 'tuition') ? 'selected' : ''; ?>>Tuition Fees</option>
+                                        <option value="accommodation" <?php echo (isset($_POST['purpose']) && $_POST['purpose'] == 'accommodation') ? 'selected' : ''; ?>>Accommodation</option>
+                                        <option value="books" <?php echo (isset($_POST['purpose']) && $_POST['purpose'] == 'books') ? 'selected' : ''; ?>>Books & Materials</option>
+                                        <option value="living" <?php echo (isset($_POST['purpose']) && $_POST['purpose'] == 'living') ? 'selected' : ''; ?>>Living Expenses</option>
+                                        <option value="other" <?php echo (isset($_POST['purpose']) && $_POST['purpose'] == 'other') ? 'selected' : ''; ?>>Other</option>
+                                    </select>
+                                </div>
+
+                                <div class="form-group">
+                                    <label for="family_income" class="form-label">Annual Family Income</label>
+                                    <select id="family_income" name="family_income" class="form-control select">
+                                        <option value="">Select Range</option>
+                                        <option value="below-50k" <?php echo (isset($_POST['family_income']) && $_POST['family_income'] == 'below-50k') ? 'selected' : ''; ?>>Below KES 50,000</option>
+                                        <option value="50k-100k" <?php echo (isset($_POST['family_income']) && $_POST['family_income'] == '50k-100k') ? 'selected' : ''; ?>>KES 50,000 - 100,000</option>
+                                        <option value="100k-200k" <?php echo (isset($_POST['family_income']) && $_POST['family_income'] == '100k-200k') ? 'selected' : ''; ?>>KES 100,000 - 200,000</option>
+                                        <option value="200k-500k" <?php echo (isset($_POST['family_income']) && $_POST['family_income'] == '200k-500k') ? 'selected' : ''; ?>>KES 200,000 - 500,000</option>
+                                        <option value="above-500k" <?php echo (isset($_POST['family_income']) && $_POST['family_income'] == 'above-500k') ? 'selected' : ''; ?>>Above KES 500,000</option>
+                                    </select>
+                                </div>
+
+                                <div class="form-group">
+                                    <label for="guardian_name" class="form-label">Parent/Guardian Name</label>
+                                    <input type="text" 
+                                           id="guardian_name" 
+                                           name="guardian_name" 
+                                           class="form-control" 
+                                           value="<?php echo isset($_POST['guardian_name']) ? $_POST['guardian_name'] : ''; ?>">
+                                </div>
+
+                                <div class="form-group">
+                                    <label for="guardian_phone" class="form-label">Parent/Guardian Phone</label>
+                                    <input type="tel" 
+                                           id="guardian_phone" 
+                                           name="guardian_phone" 
+                                           class="form-control" 
+                                           value="<?php echo isset($_POST['guardian_phone']) ? $_POST['guardian_phone'] : ''; ?>">
+                                </div>
+
+                                <div class="form-group">
+                                    <label for="guardian_occupation" class="form-label">Parent/Guardian Occupation</label>
+                                    <input type="text" 
+                                           id="guardian_occupation" 
+                                           name="guardian_occupation" 
+                                           class="form-control" 
+                                           value="<?php echo isset($_POST['guardian_occupation']) ? $_POST['guardian_occupation'] : ''; ?>">
+                                </div>
+                            </div>
+
+                            <!-- Additional Details -->
+                            <div class="form-group mt-2xl">
+                                <label for="additional_info" class="form-label">Additional Information</label>
+                                <textarea id="additional_info" 
+                                          name="additional_info" 
+                                          class="form-control" 
+                                          rows="4"
+                                          placeholder="Please provide any additional information that might support your application..."><?php echo isset($_POST['additional_info']) ? $_POST['additional_info'] : ''; ?></textarea>
+                                <div class="form-help">Optional: Tell us about any special circumstances, achievements, or challenges</div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Terms and Conditions -->
+                    <div class="card">
+                        <div class="card-body">
+                            <div class="form-check">
+                                <input type="checkbox" id="terms" name="terms" class="form-check-input" required>
+                                <label for="terms" class="form-check-label">
+                                    I agree to the <a href="/terms.php" class="text-primary" target="_blank">Terms and Conditions</a> 
+                                    and <a href="/privacy.php" class="text-primary" target="_blank">Privacy Policy</a>
+                                </label>
+                            </div>
+                            
+                            <div class="form-check">
+                                <input type="checkbox" id="newsletter" name="newsletter" class="form-check-input">
+                                <label for="newsletter" class="form-check-label">
+                                    I would like to receive updates about scholarship opportunities and educational resources
+                                </label>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Form Actions -->
+                    <div class="flex justify-between items-center gap-lg">
+                        <a href="dashboard.php" class="btn btn-outline">
+                            <i class="fas fa-arrow-left"></i>
+                            Back to Dashboard
+                        </a>
+                        
+                        <div class="flex gap-md">
+                            <button type="button" class="btn btn-ghost">
+                                <i class="fas fa-save"></i>
+                                Save Draft
+                            </button>
+                            <button type="submit" class="btn btn-primary">
+                                <i class="fas fa-paper-plane"></i>
+                                Submit Application
+                            </button>
+                        </div>
+                    </div>
+                </form>
+            </div>
+        </main>
+    </div>
+
+    <!-- Footer -->
+    <footer class="footer">
+        <div class="container">
+            <div class="footer-content">
+                <p>&copy; <?php echo date('Y'); ?> <?php echo SITE_NAME; ?>. All rights reserved.</p>
+            </div>
+        </div>
+    </footer>
+
+    <!-- JavaScript -->
+    <script src="/assets/js/app.js"></script>
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            // Form auto-save functionality
+            const form = document.querySelector('form[data-validate]');
+            const inputs = form.querySelectorAll('input, select, textarea');
+            
+            inputs.forEach(input => {
+                input.addEventListener('change', function() {
+                    // Save to localStorage for draft functionality
+                    localStorage.setItem(`scholarship_draft_${this.name}`, this.value);
+                });
+            });
+
+            // Load draft data
+            inputs.forEach(input => {
+                const savedValue = localStorage.getItem(`scholarship_draft_${input.name}`);
+                if (savedValue && !input.value) {
+                    input.value = savedValue;
+                }
+            });
+
+            // Form validation enhancement
+            form.addEventListener('submit', function(e) {
+                const requiredFields = this.querySelectorAll('[required]');
+                let allValid = true;
+
+                requiredFields.forEach(field => {
+                    if (!field.value.trim()) {
+                        field.classList.add('error');
+                        allValid = false;
+                    } else {
+                        field.classList.remove('error');
+                    }
+                });
+
+                if (!allValid) {
+                    e.preventDefault();
+                    // Scroll to first error
+                    const firstError = this.querySelector('.error');
+                    if (firstError) {
+                        firstError.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                        firstError.focus();
+                    }
+                }
+            });
+
+            // Clear draft on successful submission
+            form.addEventListener('submit', function() {
+                if (this.checkValidity()) {
+                    inputs.forEach(input => {
+                        localStorage.removeItem(`scholarship_draft_${input.name}`);
+                    });
+                }
+            });
+        });
+    </script>
+</body>
+</html>
