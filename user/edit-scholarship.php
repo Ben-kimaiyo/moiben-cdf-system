@@ -54,8 +54,15 @@ $guarantor = [
     'guarantor_relationship' => $scholarship['guarantor_relationship']
 ];
 
-// Get documents for this specific scholarship application
-$documents_sql = "SELECT * FROM documents WHERE scholarship_id = $scholarship_id";
+// Get documents for this user (get most recent documents by type since documents table doesn't have scholarship_id)
+$documents_sql = "SELECT d1.* FROM documents d1 
+                 INNER JOIN (
+                     SELECT document_type, MAX(uploaded_at) as max_date 
+                     FROM documents 
+                     WHERE user_id = $user_id 
+                     GROUP BY document_type
+                 ) d2 ON d1.document_type = d2.document_type AND d1.uploaded_at = d2.max_date
+                 WHERE d1.user_id = $user_id";
 $documents_result = mysqli_query($conn, $documents_sql);
 $documents = [];
 while ($doc = mysqli_fetch_assoc($documents_result)) {
@@ -126,55 +133,30 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
         }
         
         // Process document uploads if provided
-        $target_dir = "../uploads/documents/";
+        $target_dir = "../uploads/scholarships/";
         if (!is_dir($target_dir)) {
             mkdir($target_dir, 0777, true);
         }
         
-        // ID document
-        $id_document = "";
-        if (isset($_FILES["id_document"]) && $_FILES["id_document"]["error"] == 0) {
-            $id_document = $user_id . "_id_" . time() . "_" . basename($_FILES["id_document"]["name"]);
-            $target_file = $target_dir . $id_document;
-            
-            // Check file size (5MB max)
-            if ($_FILES["id_document"]["size"] > 5000000) {
-                $errors[] = "ID document file is too large. Maximum size is 5MB.";
-            }
-            
-            // Allow certain file formats
-            $file_type = strtolower(pathinfo($target_file, PATHINFO_EXTENSION));
-            if ($file_type != "pdf" && $file_type != "jpg" && $file_type != "jpeg" && $file_type != "png") {
-                $errors[] = "Only PDF, JPG, JPEG, PNG files are allowed for ID document.";
-            }
-            
-            if (empty($errors)) {
-                if (!move_uploaded_file($_FILES["id_document"]["tmp_name"], $target_file)) {
-                    $errors[] = "There was an error uploading your ID document.";
-                }
-            }
-        }
+        $uploaded_files = [];
+        $file_fields = ['id_copy', 'fee_structure', 'academic_transcripts', 'admission_letter'];
         
-        // Fee structure document
-        $fee_structure = "";
-        if (isset($_FILES["fee_structure"]) && $_FILES["fee_structure"]["error"] == 0) {
-            $fee_structure = $user_id . "_fee_" . time() . "_" . basename($_FILES["fee_structure"]["name"]);
-            $target_file = $target_dir . $fee_structure;
-            
-            // Check file size (5MB max)
-            if ($_FILES["fee_structure"]["size"] > 5000000) {
-                $errors[] = "Fee structure file is too large. Maximum size is 5MB.";
-            }
-            
-            // Allow certain file formats
-            $file_type = strtolower(pathinfo($target_file, PATHINFO_EXTENSION));
-            if ($file_type != "pdf" && $file_type != "jpg" && $file_type != "jpeg" && $file_type != "png") {
-                $errors[] = "Only PDF, JPG, JPEG, PNG files are allowed for fee structure.";
-            }
-            
-            if (empty($errors)) {
-                if (!move_uploaded_file($_FILES["fee_structure"]["tmp_name"], $target_file)) {
-                    $errors[] = "There was an error uploading your fee structure.";
+        foreach ($file_fields as $field) {
+            if (isset($_FILES[$field]) && $_FILES[$field]['error'] == 0) {
+                $file_tmp = $_FILES[$field]['tmp_name'];
+                $file_name = $_FILES[$field]['name'];
+                $file_ext = strtolower(pathinfo($file_name, PATHINFO_EXTENSION));
+                $allowed_extensions = ['pdf', 'jpg', 'jpeg', 'png'];
+                
+                if (in_array($file_ext, $allowed_extensions)) {
+                    $new_file_name = $field . '_' . $user_id . '_' . time() . '.' . $file_ext;
+                    if (move_uploaded_file($file_tmp, $target_dir . $new_file_name)) {
+                        $uploaded_files[$field] = $new_file_name;
+                    } else {
+                        $errors[] = "Failed to upload " . str_replace('_', ' ', $field) . ".";
+                    }
+                } else {
+                    $errors[] = "Invalid file format for " . str_replace('_', ' ', $field) . ". Allowed formats: PDF, JPG, JPEG, PNG.";
                 }
             }
         }
@@ -200,30 +182,27 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
                     // Scholarship updated successfully
                     
                     // Update documents if new ones were uploaded
-                    if (!empty($id_document)) {
-                        if (isset($documents['ID Document'])) {
-                            $sql = "UPDATE documents SET 
-                                    file_name = '$id_document', 
-                                    file_path = 'uploads/documents/$id_document'
-                                    WHERE id = " . $documents['ID Document']['id'];
-                        } else {
-                            $sql = "INSERT INTO documents (user_id, scholarship_id, document_type, file_name, file_path) 
-                                    VALUES ($user_id, $scholarship_id, 'ID Document', '$id_document', 'uploads/documents/$id_document')";
+                    foreach ($uploaded_files as $doc_type => $file_path) {
+                        if (!empty($file_path)) {
+                            // Check if document already exists for this user and type
+                            $existing_doc_sql = "SELECT id FROM documents WHERE user_id = $user_id AND document_type = '$doc_type' ORDER BY uploaded_at DESC LIMIT 1";
+                            $existing_doc_result = mysqli_query($conn, $existing_doc_sql);
+                            
+                            if (mysqli_num_rows($existing_doc_result) > 0) {
+                                // Update existing document
+                                $existing_doc = mysqli_fetch_assoc($existing_doc_result);
+                                $doc_sql = "UPDATE documents SET 
+                                            file_name = '$file_path', 
+                                            file_path = '$file_path',
+                                            uploaded_at = NOW()
+                                            WHERE id = " . $existing_doc['id'];
+                            } else {
+                                // Insert new document
+                                $doc_sql = "INSERT INTO documents (user_id, document_type, file_name, file_path) 
+                                           VALUES ($user_id, '$doc_type', '$file_path', '$file_path')";
+                            }
+                            mysqli_query($conn, $doc_sql);
                         }
-                        mysqli_query($conn, $sql);
-                    }
-                    
-                    if (!empty($fee_structure)) {
-                        if (isset($documents['Fee Structure'])) {
-                            $sql = "UPDATE documents SET 
-                                    file_name = '$fee_structure', 
-                                    file_path = 'uploads/documents/$fee_structure'
-                                    WHERE id = " . $documents['Fee Structure']['id'];
-                        } else {
-                            $sql = "INSERT INTO documents (user_id, scholarship_id, document_type, file_name, file_path) 
-                                    VALUES ($user_id, $scholarship_id, 'Fee Structure', '$fee_structure', 'uploads/documents/$fee_structure')";
-                        }
-                        mysqli_query($conn, $sql);
                     }
                     
                     // Commit transaction
@@ -410,54 +389,158 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
         }
         
         .sidebar {
-            width: 250px;
-            background-color: white;
-            border-right: 1px solid #e2e8f0;
-            padding: 20px 0;
+            width: 280px;
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(20px) saturate(180%);
+            -webkit-backdrop-filter: blur(20px) saturate(180%);
+            border-right: 1px solid rgba(255, 255, 255, 0.2);
+            box-shadow: var(--box-shadow);
             position: fixed;
             top: 90px;
             left: 0;
             height: calc(100vh - 90px);
             overflow-y: auto;
             z-index: 50;
+            transition: all 0.3s;
+        }
+        
+        .sidebar::-webkit-scrollbar {
+            width: 6px;
+        }
+        
+        .sidebar::-webkit-scrollbar-track {
+            background: transparent;
+        }
+        
+        .sidebar::-webkit-scrollbar-thumb {
+            background: #cbd5e1;
+            border-radius: 3px;
+        }
+        
+        .sidebar::-webkit-scrollbar-thumb:hover {
+            background: #94a3b8;
+        }
+        
+        .user-profile {
+            padding: 1.25rem 1rem;
+            border-bottom: 1px solid #e2e8f0;
+            background: linear-gradient(135deg, var(--primary-color) 0%, var(--secondary-color) 100%);
+            color: white;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .user-profile::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background-image: 
+                radial-gradient(circle at 25% 25%, rgba(255, 255, 255, 0.1) 0%, transparent 50%),
+                radial-gradient(circle at 75% 75%, rgba(255, 255, 255, 0.05) 0%, transparent 50%);
+            pointer-events: none;
+        }
+        
+        .user-avatar {
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            overflow: hidden;
+            margin: 0 auto 0.75rem;
+            border: 2px solid rgba(255, 255, 255, 0.3);
+            box-shadow: var(--box-shadow);
+            position: relative;
+            z-index: 1;
+        }
+        
+        .user-avatar img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+        
+        .user-info {
+            text-align: center;
+            position: relative;
+            z-index: 1;
+        }
+        
+        .user-name {
+            font-size: 1rem;
+            font-weight: 700;
+            margin-bottom: 0.125rem;
+            text-shadow: 0 2px 4px rgba(0, 0, 0, 0.2);
+        }
+        
+        .user-email {
+            font-size: 0.75rem;
+            opacity: 0.9;
+            font-weight: 500;
         }
         
         .sidebar-menu {
             list-style: none;
-            padding: 0;
+            padding: 1rem 0;
             margin: 0;
         }
         
         .sidebar-menu li {
-            margin-bottom: 5px;
+            margin-bottom: 0.25rem;
         }
         
         .sidebar-menu a {
             display: flex;
             align-items: center;
-            padding: 12px 20px;
-            color: var(--text-color);
+            padding: 1rem 1.5rem;
+            color: #64748b;
             font-weight: 500;
+            font-size: 0.875rem;
+            text-decoration: none;
             transition: all 0.3s;
+            position: relative;
+            border-left: 3px solid transparent;
         }
         
-        .sidebar-menu a:hover, 
+        .sidebar-menu a::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: linear-gradient(135deg, var(--primary-color) 0%, var(--secondary-color) 100%);
+            opacity: 0;
+            transition: opacity 0.3s;
+            z-index: -1;
+        }
+        
+        .sidebar-menu a:hover,
         .sidebar-menu a.active {
-            background-color: #f1f5f9;
-            color: var(--primary-color);
-            border-left: 3px solid var(--primary-color);
+            color: white;
+            border-left-color: #f59e0b;
+            transform: translateX(4px);
+            box-shadow: var(--box-shadow);
+        }
+        
+        .sidebar-menu a:hover::before,
+        .sidebar-menu a.active::before {
+            opacity: 1;
         }
         
         .sidebar-menu a i {
-            margin-right: 10px;
-            font-size: 1.1rem;
+            margin-right: 0.75rem;
+            font-size: 1.125rem;
+            width: 20px;
+            text-align: center;
         }
         
         .main-content {
             flex: 1;
             padding: 30px;
             background-color: #f8fafc;
-            margin-left: 250px;
+            margin-left: 280px;
         }
         
         .page-header {
@@ -568,6 +651,51 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
             font-size: 0.875rem;
             color: #64748b;
             margin-top: 5px;
+        }
+        
+        .form-control-static {
+            padding: 12px 15px;
+            background-color: #f8fafc;
+            border: 1px solid #e2e8f0;
+            border-radius: var(--border-radius);
+            color: var(--text-color);
+            font-weight: 500;
+        }
+        
+        .status-badge {
+            padding: 4px 12px;
+            border-radius: 20px;
+            font-size: 0.8rem;
+            font-weight: 600;
+            text-transform: uppercase;
+        }
+        
+        .status-pending {
+            background-color: #fef3c7;
+            color: #92400e;
+        }
+        
+        .status-approved {
+            background-color: #d1fae5;
+            color: #065f46;
+        }
+        
+        .status-rejected {
+            background-color: #fee2e2;
+            color: #991b1b;
+        }
+        
+        .status-disbursed {
+            background-color: #dbeafe;
+            color: #1e40af;
+        }
+        
+        .admin-remarks {
+            background-color: #f0f9ff;
+            border-left: 4px solid var(--secondary-color);
+            padding: 15px;
+            margin-top: 5px;
+            border-radius: 0 var(--border-radius) var(--border-radius) 0;
         }
         
         .form-row {
@@ -741,7 +869,7 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
             color: white;
             padding: 20px 0;
             margin-top: 60px;
-            margin-left: 250px;
+            margin-left: 280px;
         }
         
         /* Responsive Styles */
@@ -799,16 +927,42 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
                 display: none;
             }
             
-            .main-content {
-                margin-left: 0;
-            }
-            
-            footer {
-                margin-left: 0;
-            }
-            
             .sidebar.show {
                 display: block;
+            }
+            
+            .user-profile {
+                padding: 1rem;
+                text-align: center;
+            }
+            
+            .user-avatar {
+                width: 40px;
+                height: 40px;
+                margin: 0 auto 0.5rem;
+            }
+            
+            .user-name {
+                font-size: 0.875rem;
+            }
+            
+            .user-email {
+                font-size: 0.7rem;
+            }
+            
+            .sidebar-menu a {
+                padding: 0.75rem 1rem;
+                font-size: 0.8rem;
+            }
+            
+            .sidebar-menu a i {
+                margin-right: 0.5rem;
+                font-size: 1rem;
+            }
+            
+            .main-content {
+                margin-left: 0;
+                padding: 20px;
             }
             
             .mobile-menu-toggle {
@@ -887,10 +1041,8 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
             </div>
             <ul class="sidebar-menu">
                 <li><a href="dashboard.php"><i class="fas fa-tachometer-alt"></i> Dashboard</a></li>
-                <li><a href="apply.php"><i class="fas fa-hand-holding-usd"></i> Apply for Scholarship</a></li>
-                <li><a href="scholarships.php" class="active"><i class="fas fa-money-check-alt"></i> My Scholarships</a></li>
-                <li><a href="repayments.php"><i class="fas fa-receipt"></i> Repayments</a></li>
-                <li><a href="documents.php"><i class="fas fa-file-alt"></i> Documents</a></li>
+                <li><a href="apply.php"><i class="fas fa-graduation-cap"></i> Apply for Scholarship</a></li>
+                <li><a href="scholarships.php" class="active"><i class="fas fa-award"></i> My Scholarships</a></li>
                 <li><a href="profile.php"><i class="fas fa-user"></i> My Profile</a></li>
                 <li><a href="settings.php"><i class="fas fa-cog"></i> Settings</a></li>
             </ul>
@@ -921,6 +1073,51 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
             
             <form method="post" action="edit-scholarship.php?id=<?php echo $scholarship_id; ?>" enctype="multipart/form-data">
                 <div class="form-card">
+                    <div class="form-section">
+                        <h3 class="form-section-title">Application Details</h3>
+                        
+                        <div class="form-row">
+                            <div class="form-col">
+                                <div class="form-group">
+                                    <label>Application ID</label>
+                                    <div class="form-control-static"><?php echo !empty($scholarship['application_number']) ? $scholarship['application_number'] : '#SCH-'.$scholarship['id']; ?></div>
+                                </div>
+                            </div>
+                            <div class="form-col">
+                                <div class="form-group">
+                                    <label>Current Status</label>
+                                    <div class="form-control-static">
+                                        <span class="status-badge status-<?php echo $scholarship['status']; ?>">
+                                            <?php echo ucfirst($scholarship['status']); ?>
+                                        </span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="form-row">
+                            <div class="form-col">
+                                <div class="form-group">
+                                    <label>Application Date</label>
+                                    <div class="form-control-static"><?php echo date('F j, Y g:i A', strtotime($scholarship['created_at'])); ?></div>
+                                </div>
+                            </div>
+                            <div class="form-col">
+                                <div class="form-group">
+                                    <label>Last Updated</label>
+                                    <div class="form-control-static"><?php echo date('F j, Y g:i A', strtotime($scholarship['updated_at'])); ?></div>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <?php if (!empty($scholarship['admin_remarks'])): ?>
+                        <div class="form-group">
+                            <label>Admin Remarks</label>
+                            <div class="form-control-static admin-remarks"><?php echo nl2br(htmlspecialchars($scholarship['admin_remarks'])); ?></div>
+                        </div>
+                        <?php endif; ?>
+                    </div>
+                    
                     <div class="form-section">
                         <h3 class="form-section-title">Scholarship Details</h3>
                         
@@ -998,28 +1195,28 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
                         <h3 class="form-section-title">Required Documents</h3>
                         
                         <div class="form-group">
-                            <label for="id_document">National ID / Passport (PDF, JPG, PNG)</label>
-                            <?php if (isset($documents['ID Document'])): ?>
+                            <label for="id_copy">National ID / Passport Copy (PDF, JPG, PNG)</label>
+                            <?php if (isset($documents['id_copy'])): ?>
                                 <div class="current-file">
                                     <i class="fas fa-file-alt"></i>
-                                    <div class="current-file-name"><?php echo $documents['ID Document']['file_name']; ?></div>
+                                    <div class="current-file-name"><?php echo $documents['id_copy']['file_name']; ?></div>
                                 </div>
                             <?php endif; ?>
                             <div class="file-upload">
-                                <label for="id_document" class="file-upload-label">
+                                <label for="id_copy" class="file-upload-label">
                                     <i class="fas fa-upload"></i> Choose New File (Optional)
                                 </label>
-                                <input type="file" id="id_document" name="id_document" accept=".pdf,.jpg,.jpeg,.png">
-                                <div class="file-name" id="id_document_name">No file chosen</div>
+                                <input type="file" id="id_copy" name="id_copy" accept=".pdf,.jpg,.jpeg,.png">
+                                <div class="file-name" id="id_copy_name">No file chosen</div>
                             </div>
                         </div>
                         
                         <div class="form-group">
                             <label for="fee_structure">Fee Structure / Invoice (PDF, JPG, PNG)</label>
-                            <?php if (isset($documents['Fee Structure'])): ?>
+                            <?php if (isset($documents['fee_structure'])): ?>
                                 <div class="current-file">
                                     <i class="fas fa-file-alt"></i>
-                                    <div class="current-file-name"><?php echo $documents['Fee Structure']['file_name']; ?></div>
+                                    <div class="current-file-name"><?php echo $documents['fee_structure']['file_name']; ?></div>
                                 </div>
                             <?php endif; ?>
                             <div class="file-upload">
@@ -1028,6 +1225,40 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
                                 </label>
                                 <input type="file" id="fee_structure" name="fee_structure" accept=".pdf,.jpg,.jpeg,.png">
                                 <div class="file-name" id="fee_structure_name">No file chosen</div>
+                            </div>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label for="academic_transcripts">Academic Transcripts (PDF, JPG, PNG)</label>
+                            <?php if (isset($documents['academic_transcripts'])): ?>
+                                <div class="current-file">
+                                    <i class="fas fa-file-alt"></i>
+                                    <div class="current-file-name"><?php echo $documents['academic_transcripts']['file_name']; ?></div>
+                                </div>
+                            <?php endif; ?>
+                            <div class="file-upload">
+                                <label for="academic_transcripts" class="file-upload-label">
+                                    <i class="fas fa-upload"></i> Choose New File (Optional)
+                                </label>
+                                <input type="file" id="academic_transcripts" name="academic_transcripts" accept=".pdf,.jpg,.jpeg,.png">
+                                <div class="file-name" id="academic_transcripts_name">No file chosen</div>
+                            </div>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label for="admission_letter">Admission Letter (PDF, JPG, PNG)</label>
+                            <?php if (isset($documents['admission_letter'])): ?>
+                                <div class="current-file">
+                                    <i class="fas fa-file-alt"></i>
+                                    <div class="current-file-name"><?php echo $documents['admission_letter']['file_name']; ?></div>
+                                </div>
+                            <?php endif; ?>
+                            <div class="file-upload">
+                                <label for="admission_letter" class="file-upload-label">
+                                    <i class="fas fa-upload"></i> Choose New File (Optional)
+                                </label>
+                                <input type="file" id="admission_letter" name="admission_letter" accept=".pdf,.jpg,.jpeg,.png">
+                                <div class="file-name" id="admission_letter_name">No file chosen</div>
                             </div>
                         </div>
                     </div>
@@ -1115,25 +1346,25 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
             });
             
             // Display file names when selected
-            const idDocument = document.getElementById('id_document');
-            const idDocumentName = document.getElementById('id_document_name');
+            const fileInputs = [
+                { input: 'id_copy', display: 'id_copy_name' },
+                { input: 'fee_structure', display: 'fee_structure_name' },
+                { input: 'academic_transcripts', display: 'academic_transcripts_name' },
+                { input: 'admission_letter', display: 'admission_letter_name' }
+            ];
             
-            idDocument.addEventListener('change', function() {
-                if (this.files.length > 0) {
-                    idDocumentName.textContent = this.files[0].name;
-                } else {
-                    idDocumentName.textContent = 'No file chosen';
-                }
-            });
-            
-            const feeStructure = document.getElementById('fee_structure');
-            const feeStructureName = document.getElementById('fee_structure_name');
-            
-            feeStructure.addEventListener('change', function() {
-                if (this.files.length > 0) {
-                    feeStructureName.textContent = this.files[0].name;
-                } else {
-                    feeStructureName.textContent = 'No file chosen';
+            fileInputs.forEach(function(fileInput) {
+                const inputElement = document.getElementById(fileInput.input);
+                const displayElement = document.getElementById(fileInput.display);
+                
+                if (inputElement && displayElement) {
+                    inputElement.addEventListener('change', function() {
+                        if (this.files.length > 0) {
+                            displayElement.textContent = this.files[0].name;
+                        } else {
+                            displayElement.textContent = 'No file chosen';
+                        }
+                    });
                 }
             });
             

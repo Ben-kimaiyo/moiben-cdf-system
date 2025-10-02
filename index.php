@@ -1389,7 +1389,7 @@ function formatCurrency($amount) {
                 <?php else: ?>
                     <?php if(!isAdmin()): ?>
                         <a href="user/apply.php" class="btn btn-primary">Apply for Scholarship</a>
-                        <a href="instructions.php" class="btn">View Instructions</a>
+                        <a href="about.php" class="btn">View Instructions</a>
                     <?php else: ?>
                         <a href="admin/dashboard.php" class="btn btn-accent">Admin Dashboard</a>
                         <a href="admin/scholarship-requests.php" class="btn">View Applications</a>

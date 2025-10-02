@@ -348,49 +348,154 @@ if ($_SERVER["REQUEST_METHOD"] == "POST" && isset($_POST['update_profile'])) {
             position: fixed;
             top: 80px;
             left: 0;
-            width: 250px;
+            width: 280px;
             height: calc(100vh - 80px);
-            background-color: var(--card-bg);
-            border-right: 1px solid var(--border-color);
-            padding: 20px 0;
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(20px) saturate(180%);
+            -webkit-backdrop-filter: blur(20px) saturate(180%);
+            border-right: 1px solid rgba(255, 255, 255, 0.2);
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.1);
+            padding: 0;
             overflow-y: auto;
             z-index: 1000;
+            transition: all 0.3s;
+        }
+        
+        .sidebar::-webkit-scrollbar {
+            width: 6px;
+        }
+        
+        .sidebar::-webkit-scrollbar-track {
+            background: transparent;
+        }
+        
+        .sidebar::-webkit-scrollbar-thumb {
+            background: #cbd5e1;
+            border-radius: 3px;
+        }
+        
+        .sidebar::-webkit-scrollbar-thumb:hover {
+            background: #94a3b8;
+        }
+        
+        .user-profile {
+            padding: 1.25rem 1rem;
+            border-bottom: 1px solid #e2e8f0;
+            background: linear-gradient(135deg, var(--primary-color) 0%, var(--secondary-color) 100%);
+            color: white;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .user-profile::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background-image: 
+                radial-gradient(circle at 25% 25%, rgba(255, 255, 255, 0.1) 0%, transparent 50%),
+                radial-gradient(circle at 75% 75%, rgba(255, 255, 255, 0.05) 0%, transparent 50%);
+            pointer-events: none;
+        }
+        
+        .user-avatar {
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            overflow: hidden;
+            margin: 0 auto 0.75rem;
+            border: 2px solid rgba(255, 255, 255, 0.3);
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+            position: relative;
+            z-index: 1;
+        }
+        
+        .user-avatar img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+        
+        .user-info {
+            text-align: center;
+            position: relative;
+            z-index: 1;
+        }
+        
+        .user-name {
+            font-size: 1rem;
+            font-weight: 700;
+            margin-bottom: 0.125rem;
+            text-shadow: 0 2px 4px rgba(0, 0, 0, 0.2);
+        }
+        
+        .user-email {
+            font-size: 0.75rem;
+            opacity: 0.9;
+            font-weight: 500;
         }
         
         .sidebar-menu {
             list-style: none;
-            padding: 0;
+            padding: 1rem 0;
             margin: 0;
         }
         
         .sidebar-menu li {
-            margin-bottom: 5px;
+            margin-bottom: 0.25rem;
         }
         
         .sidebar-menu a {
             display: flex;
             align-items: center;
-            padding: 12px 20px;
-            color: var(--text-color);
+            padding: 1rem 1.5rem;
+            color: #64748b;
             font-weight: 500;
+            font-size: 0.875rem;
+            text-decoration: none;
             transition: all 0.3s;
+            position: relative;
+            border-left: 3px solid transparent;
         }
         
-        .sidebar-menu a:hover, 
+        .sidebar-menu a::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: linear-gradient(135deg, var(--primary-color) 0%, var(--secondary-color) 100%);
+            opacity: 0;
+            transition: opacity 0.3s;
+            z-index: -1;
+        }
+        
+        .sidebar-menu a:hover,
         .sidebar-menu a.active {
-            background-color: rgba(30, 64, 175, 0.1);
-            color: var(--primary-color);
-            border-left: 3px solid var(--primary-color);
+            color: white;
+            border-left-color: #f59e0b;
+            transform: translateX(4px);
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+        }
+        
+        .sidebar-menu a:hover::before,
+        .sidebar-menu a.active::before {
+            opacity: 1;
         }
         
         .sidebar-menu a i {
-            margin-right: 10px;
-            font-size: 1.1rem;
+            margin-right: 0.75rem;
+            font-size: 1.125rem;
+            width: 20px;
+            text-align: center;
         }
         
         .main-content {
             flex: 1;
-            margin-left: 250px;
+            margin-left: 280px;
             padding: 30px;
             background-color: var(--bg-color);
         }
@@ -399,21 +504,100 @@ if ($_SERVER["REQUEST_METHOD"] == "POST" && isset($_POST['update_profile'])) {
             display: flex;
             justify-content: space-between;
             align-items: center;
-            margin-bottom: 30px;
+            margin-bottom: 2rem;
+            padding: 1.5rem;
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(20px) saturate(180%);
+            -webkit-backdrop-filter: blur(20px) saturate(180%);
+            border-radius: 12px;
+            box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1), 0 10px 10px -5px rgba(0, 0, 0, 0.04);
+            border: 1px solid rgba(255, 255, 255, 0.2);
         }
         
         .page-title {
-            font-size: 1.8rem;
-            color: var(--text-color);
+            font-size: 1.875rem;
+            font-weight: 700;
+            background: linear-gradient(135deg, var(--primary-color) 0%, var(--secondary-color) 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            letter-spacing: -0.025em;
         }
         
         .mobile-menu-toggle {
             display: none;
-            background: none;
+            background: rgba(255, 255, 255, 0.9);
+            backdrop-filter: blur(10px);
             border: none;
-            font-size: 1.5rem;
+            padding: 0.75rem;
+            border-radius: 8px;
+            font-size: 1.125rem;
             color: var(--primary-color);
             cursor: pointer;
+            margin-bottom: 1.5rem;
+            transition: all 0.3s;
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+        }
+        
+        .mobile-menu-toggle:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1);
+        }
+
+        /* Enhanced Button Styles */
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            padding: 0.75rem 1.5rem;
+            font-size: 0.875rem;
+            font-weight: 600;
+            text-decoration: none;
+            border-radius: 8px;
+            border: none;
+            cursor: pointer;
+            transition: all 0.3s;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+        }
+        
+        .btn-primary {
+            background: linear-gradient(135deg, var(--primary-color) 0%, var(--secondary-color) 100%);
+            color: white;
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+        }
+        
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1), 0 10px 10px -5px rgba(0, 0, 0, 0.04);
+        }
+        
+        /* Enhanced Alert Styles */
+        .alert {
+            padding: 1rem 1.5rem;
+            border-radius: 8px;
+            margin-bottom: 1.5rem;
+            border: 1px solid transparent;
+            backdrop-filter: blur(10px);
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+        }
+        
+        .alert-success {
+            background: rgba(16, 185, 129, 0.1);
+            border-color: rgba(16, 185, 129, 0.2);
+            color: #065f46;
+        }
+        
+        .alert-danger {
+            background: rgba(239, 68, 68, 0.1);
+            border-color: rgba(239, 68, 68, 0.2);
+            color: #991b1b;
+        }
+        
+        .alert i {
+            font-size: 1.125rem;
         }
 
         .sidebar-overlay {
@@ -431,34 +615,69 @@ if ($_SERVER["REQUEST_METHOD"] == "POST" && isset($_POST['update_profile'])) {
         .settings-container {
             display: grid;
             grid-template-columns: 1fr;
-            gap: 30px;
+            gap: 2rem;
+            padding: 0 0.5rem;
         }
         
         .settings-card {
-            background-color: var(--card-bg);
-            border-radius: var(--border-radius);
-            box-shadow: var(--box-shadow);
-            padding: 30px;
-            border: 1px solid var(--border-color);
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(20px) saturate(180%);
+            -webkit-backdrop-filter: blur(20px) saturate(180%);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            border-radius: 12px;
+            box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1), 0 10px 10px -5px rgba(0, 0, 0, 0.04);
+            padding: 2rem;
+            position: relative;
+            overflow: hidden;
+            transition: all 0.3s;
+        }
+        
+        .settings-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 3px;
+            background: linear-gradient(135deg, var(--primary-color) 0%, var(--secondary-color) 100%);
+        }
+        
+        .settings-card:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.25);
+            border-color: rgba(30, 64, 175, 0.3);
         }
         
         .settings-title {
-            font-size: 1.5rem;
-            color: var(--primary-color);
-            margin-bottom: 20px;
-            padding-bottom: 10px;
-            border-bottom: 1px solid var(--border-color);
+            font-size: 1.25rem;
+            font-weight: 700;
+            background: linear-gradient(135deg, var(--primary-color) 0%, var(--secondary-color) 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            margin-bottom: 1.5rem;
+            padding-bottom: 1rem;
+            border-bottom: 2px solid #f1f5f9;
+            letter-spacing: -0.025em;
         }
         
         .theme-toggle {
             display: flex;
             align-items: center;
-            margin-bottom: 20px;
+            margin-bottom: 1.5rem;
+            padding: 1rem;
+            background: rgba(248, 250, 252, 0.5);
+            border-radius: 8px;
+            border: 1px solid rgba(226, 232, 240, 0.5);
         }
         
         .theme-toggle label {
-            margin-right: 15px;
+            margin-right: 1rem;
             font-weight: 600;
+            color: #374151;
+            font-size: 0.875rem;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
         }
         
         .toggle-switch {
@@ -481,9 +700,10 @@ if ($_SERVER["REQUEST_METHOD"] == "POST" && isset($_POST['update_profile'])) {
             left: 0;
             right: 0;
             bottom: 0;
-            background-color: #ccc;
+            background: linear-gradient(135deg, #e5e7eb 0%, #d1d5db 100%);
             transition: .4s;
             border-radius: 34px;
+            box-shadow: inset 0 2px 4px rgba(0, 0, 0, 0.1);
         }
         
         .toggle-slider:before {
@@ -493,13 +713,14 @@ if ($_SERVER["REQUEST_METHOD"] == "POST" && isset($_POST['update_profile'])) {
             width: 26px;
             left: 4px;
             bottom: 4px;
-            background-color: white;
+            background: white;
             transition: .4s;
             border-radius: 50%;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.2);
         }
         
         input:checked + .toggle-slider {
-            background-color: var(--primary-color);
+            background: linear-gradient(135deg, var(--primary-color) 0%, var(--secondary-color) 100%);
         }
         
         input:checked + .toggle-slider:before {
@@ -509,40 +730,57 @@ if ($_SERVER["REQUEST_METHOD"] == "POST" && isset($_POST['update_profile'])) {
         .theme-icons {
             display: flex;
             align-items: center;
-            margin-left: 15px;
+            margin-left: 1rem;
+            gap: 0.5rem;
         }
         
         .theme-icons i {
-            margin: 0 5px;
+            color: #6b7280;
+            transition: color 0.3s;
+        }
+        
+        .theme-icons i:first-child {
+            color: #f59e0b;
+        }
+        
+        .theme-icons i:last-child {
+            color: #4f46e5;
         }
 
         /* Form Styles */
         .form-group {
-            margin-bottom: 20px;
+            margin-bottom: 1.5rem;
         }
         
         .form-group label {
             display: block;
-            margin-bottom: 8px;
+            margin-bottom: 0.5rem;
             font-weight: 600;
-            color: var(--text-color);
+            color: #374151;
+            font-size: 0.875rem;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
         }
         
         .form-control {
             width: 100%;
-            padding: 12px 15px;
-            border: 1px solid var(--border-color);
-            border-radius: var(--border-radius);
+            padding: 0.75rem 1rem;
+            border: 2px solid #e5e7eb;
+            border-radius: 8px;
             font-size: 1rem;
-            transition: border-color 0.3s;
-            background-color: var(--card-bg);
-            color: var(--text-color);
+            transition: all 0.3s;
+            background: rgba(255, 255, 255, 0.9);
+            backdrop-filter: blur(10px);
+            color: #374151;
         }
         
         .form-control:focus {
             outline: none;
             border-color: var(--primary-color);
-            box-shadow: 0 0 0 3px rgba(30, 64, 175, 0.2);
+            box-shadow: 0 0 0 3px rgba(30, 64, 175, 0.1);
+            background: rgba(255, 255, 255, 1);
+            transform: translateY(-1px);
+        }
         }
         
         .form-row {
@@ -657,12 +895,13 @@ if ($_SERVER["REQUEST_METHOD"] == "POST" && isset($_POST['update_profile'])) {
             .sidebar {
                 position: fixed;
                 top: 80px;
-                left: -250px;
-                width: 250px;
+                left: -280px;
+                width: 280px;
                 height: calc(100vh - 80px);
-                background-color: var(--card-bg);
-                border-right: 1px solid var(--border-color);
-                padding: 20px 0;
+                background: rgba(255, 255, 255, 0.95);
+                backdrop-filter: blur(20px) saturate(180%);
+                border-right: 1px solid rgba(255, 255, 255, 0.2);
+                padding: 0;
                 transition: left 0.3s ease;
                 z-index: 1000;
                 overflow-y: auto;
@@ -672,12 +911,38 @@ if ($_SERVER["REQUEST_METHOD"] == "POST" && isset($_POST['update_profile'])) {
                 left: 0;
             }
             
-            .main-content {
-                margin-left: 0;
+            .user-profile {
+                padding: 1rem;
+                text-align: center;
             }
             
-            footer {
+            .user-avatar {
+                width: 40px;
+                height: 40px;
+                margin: 0 auto 0.5rem;
+            }
+            
+            .user-name {
+                font-size: 0.875rem;
+            }
+            
+            .user-email {
+                font-size: 0.7rem;
+            }
+            
+            .sidebar-menu a {
+                padding: 0.75rem 1rem;
+                font-size: 0.8rem;
+            }
+            
+            .sidebar-menu a i {
+                margin-right: 0.5rem;
+                font-size: 1rem;
+            }
+            
+            .main-content {
                 margin-left: 0;
+                padding: 20px;
             }
             
             .mobile-menu-toggle {
@@ -736,9 +1001,8 @@ if ($_SERVER["REQUEST_METHOD"] == "POST" && isset($_POST['update_profile'])) {
             </div>
             <ul class="sidebar-menu">
                 <li><a href="dashboard.php"><i class="fas fa-tachometer-alt"></i> Dashboard</a></li>
-                <li><a href="apply.php"><i class="fas fa-hand-holding-usd"></i> Apply for Scholarship</a></li>
-                <li><a href="scholarships.php"><i class="fas fa-money-check-alt"></i> My Scholarships</a></li>
-                <li><a href="documents.php"><i class="fas fa-file-alt"></i> Documents</a></li>
+                <li><a href="apply.php"><i class="fas fa-graduation-cap"></i> Apply for Scholarship</a></li>
+                <li><a href="scholarships.php"><i class="fas fa-award"></i> My Scholarships</a></li>
                 <li><a href="profile.php"><i class="fas fa-user"></i> My Profile</a></li>
                 <li><a href="settings.php" class="active"><i class="fas fa-cog"></i> Settings</a></li>
             </ul>

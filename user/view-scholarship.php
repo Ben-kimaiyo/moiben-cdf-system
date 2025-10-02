@@ -218,49 +218,95 @@ if (isset($_POST['cancel_scholarship']) && $scholarship['status'] === 'pending')
             position: fixed;
             top: 80px;
             left: 0;
-            width: 250px;
+            width: 280px;
             height: calc(100vh - 80px);
-            background-color: var(--card-bg);
-            border-right: 1px solid var(--border-color);
-            padding: 20px 0;
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(20px) saturate(180%);
+            -webkit-backdrop-filter: blur(20px) saturate(180%);
+            border-right: 1px solid rgba(255, 255, 255, 0.2);
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.1);
+            padding: 0;
             overflow-y: auto;
             z-index: 1000;
+            transition: all 0.3s;
+        }
+        
+        .sidebar::-webkit-scrollbar {
+            width: 6px;
+        }
+        
+        .sidebar::-webkit-scrollbar-track {
+            background: transparent;
+        }
+        
+        .sidebar::-webkit-scrollbar-thumb {
+            background: #cbd5e1;
+            border-radius: 3px;
+        }
+        
+        .sidebar::-webkit-scrollbar-thumb:hover {
+            background: #94a3b8;
         }
         
         .sidebar-menu {
             list-style: none;
-            padding: 0;
+            padding: 1rem 0;
             margin: 0;
         }
         
         .sidebar-menu li {
-            margin-bottom: 5px;
+            margin-bottom: 0.25rem;
         }
         
         .sidebar-menu a {
             display: flex;
             align-items: center;
-            padding: 12px 20px;
-            color: var(--text-color);
+            padding: 1rem 1.5rem;
+            color: #64748b;
             font-weight: 500;
+            font-size: 0.875rem;
+            text-decoration: none;
             transition: all 0.3s;
+            position: relative;
+            border-left: 3px solid transparent;
         }
         
-        .sidebar-menu a:hover, 
+        .sidebar-menu a::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: linear-gradient(135deg, var(--primary-color) 0%, var(--secondary-color) 100%);
+            opacity: 0;
+            transition: opacity 0.3s;
+            z-index: -1;
+        }
+        
+        .sidebar-menu a:hover,
         .sidebar-menu a.active {
-            background-color: #f1f5f9;
-            color: var(--primary-color);
-            border-left: 3px solid var(--primary-color);
+            color: white;
+            border-left-color: #f59e0b;
+            transform: translateX(4px);
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+        }
+        
+        .sidebar-menu a:hover::before,
+        .sidebar-menu a.active::before {
+            opacity: 1;
         }
         
         .sidebar-menu a i {
-            margin-right: 10px;
-            font-size: 1.1rem;
+            margin-right: 0.75rem;
+            font-size: 1.125rem;
+            width: 20px;
+            text-align: center;
         }
         
         .main-content {
             flex: 1;
-            margin-left: 250px;
+            margin-left: 280px;
             padding: 30px;
             background-color: #f8fafc;
         }
@@ -278,18 +324,37 @@ if (isset($_POST['cancel_scholarship']) && $scholarship['status'] === 'pending')
         }
         
         .user-profile {
-            display: flex;
-            align-items: center;
-            padding: 20px;
+            padding: 1.25rem 1rem;
             border-bottom: 1px solid #e2e8f0;
+            background: linear-gradient(135deg, var(--primary-color) 0%, var(--secondary-color) 100%);
+            color: white;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .user-profile::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background-image: 
+                radial-gradient(circle at 25% 25%, rgba(255, 255, 255, 0.1) 0%, transparent 50%),
+                radial-gradient(circle at 75% 75%, rgba(255, 255, 255, 0.05) 0%, transparent 50%);
+            pointer-events: none;
         }
         
         .user-avatar {
-            width: 60px;
-            height: 60px;
+            width: 50px;
+            height: 50px;
             border-radius: 50%;
             overflow: hidden;
-            margin-right: 15px;
+            margin: 0 auto 0.75rem;
+            border: 2px solid rgba(255, 255, 255, 0.3);
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+            position: relative;
+            z-index: 1;
         }
         
         .user-avatar img {
@@ -299,18 +364,22 @@ if (isset($_POST['cancel_scholarship']) && $scholarship['status'] === 'pending')
         }
         
         .user-info {
-            flex: 1;
+            text-align: center;
+            position: relative;
+            z-index: 1;
         }
         
         .user-name {
-            font-size: 1.1rem;
-            font-weight: 600;
-            color: var(--dark-color);
+            font-size: 1rem;
+            font-weight: 700;
+            margin-bottom: 0.125rem;
+            text-shadow: 0 2px 4px rgba(0, 0, 0, 0.2);
         }
         
         .user-email {
-            color: #64748b;
-            font-size: 0.9rem;
+            font-size: 0.75rem;
+            opacity: 0.9;
+            font-weight: 500;
         }
         
         .mobile-menu-toggle {
@@ -576,23 +645,54 @@ if (isset($_POST['cancel_scholarship']) && $scholarship['status'] === 'pending')
             .sidebar {
                 position: fixed;
                 top: 80px;
-                left: -250px;
-                width: 250px;
+                left: -280px;
+                width: 280px;
                 height: calc(100vh - 80px);
-                background-color: var(--card-bg);
-                border-right: 1px solid var(--border-color);
-                padding: 20px 0;
+                background: rgba(255, 255, 255, 0.95);
+                backdrop-filter: blur(20px) saturate(180%);
+                border-right: 1px solid rgba(255, 255, 255, 0.2);
+                padding: 0;
                 transition: left 0.3s ease;
                 z-index: 1000;
                 overflow-y: auto;
             }
             
-            .main-content {
-                margin-left: 0;
-            }
-            
             .sidebar.show {
                 left: 0;
+            }
+            
+            .user-profile {
+                padding: 1rem;
+                text-align: center;
+            }
+            
+            .user-avatar {
+                width: 40px;
+                height: 40px;
+                margin: 0 auto 0.5rem;
+            }
+            
+            .user-name {
+                font-size: 0.875rem;
+            }
+            
+            .user-email {
+                font-size: 0.7rem;
+            }
+            
+            .sidebar-menu a {
+                padding: 0.75rem 1rem;
+                font-size: 0.8rem;
+            }
+            
+            .sidebar-menu a i {
+                margin-right: 0.5rem;
+                font-size: 1rem;
+            }
+            
+            .main-content {
+                margin-left: 0;
+                padding: 20px;
             }
             
             .mobile-menu-toggle {
@@ -662,8 +762,8 @@ if (isset($_POST['cancel_scholarship']) && $scholarship['status'] === 'pending')
             </div>
             <ul class="sidebar-menu">
                 <li><a href="dashboard.php"><i class="fas fa-tachometer-alt"></i> Dashboard</a></li>
-                <li><a href="apply.php"><i class="fas fa-hand-holding-usd"></i> Apply for Scholarship</a></li>
-                <li><a href="scholarships.php" class="active"><i class="fas fa-graduation-cap"></i> My Scholarships</a></li>
+                <li><a href="apply.php"><i class="fas fa-graduation-cap"></i> Apply for Scholarship</a></li>
+                <li><a href="scholarships.php" class="active"><i class="fas fa-award"></i> My Scholarships</a></li>
                 <li><a href="profile.php"><i class="fas fa-user"></i> My Profile</a></li>
                 <li><a href="settings.php"><i class="fas fa-cog"></i> Settings</a></li>
             </ul>

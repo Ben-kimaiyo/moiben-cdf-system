@@ -756,67 +756,76 @@ $recent_scholarships_result = mysqli_query($conn, $recent_scholarships_sql);
         .status-badge {
             display: inline-flex;
             align-items: center;
-            padding: 0.5rem 1rem;
-            border-radius: var(--border-radius-full);
-            font-size: var(--text-xs);
-            font-weight: var(--font-weight-semibold);
+            padding: 0.75rem 1.5rem;
+            border-radius: 20px !important;
+            -webkit-border-radius: 20px !important;
+            -moz-border-radius: 20px !important;
+            font-size: 0.75rem;
+            font-weight: 600;
             text-transform: uppercase;
             letter-spacing: 0.05em;
-            position: relative;
-            overflow: hidden;
-            box-shadow: var(--shadow-sm);
-            transition: all var(--transition-fast);
-        }
-        
-        .status-badge::before {
-            content: '';
-            position: absolute;
-            top: 0;
-            left: -100%;
-            width: 100%;
-            height: 100%;
-            background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.3), transparent);
-            transition: left 0.5s;
-        }
-        
-        .status-badge:hover::before {
-            left: 100%;
+            min-width: 100px;
+            justify-content: center;
+            border: none;
+            outline: none;
         }
         
         .status-pending {
-            background: linear-gradient(135deg, #fbbf24 0%, #f59e0b 100%);
-            color: var(--white);
-            box-shadow: 0 4px 15px rgba(251, 191, 36, 0.3);
+            background-color: #fbbf24;
+            color: white;
         }
         
         .status-approved {
-            background: linear-gradient(135deg, #10b981 0%, #059669 100%);
-            color: var(--white);
-            box-shadow: 0 4px 15px rgba(16, 185, 129, 0.3);
+            background-color: #10b981;
+            color: white;
         }
         
         .status-rejected {
-            background: linear-gradient(135deg, #ef4444 0%, #dc2626 100%);
-            color: var(--white);
-            box-shadow: 0 4px 15px rgba(239, 68, 68, 0.3);
+            background-color: #ef4444;
+            color: white;
         }
         
         .status-disbursed {
-            background: linear-gradient(135deg, #059669 0%, #047857 100%);
-            color: var(--white);
-            box-shadow: 0 2px 8px rgba(5, 150, 105, 0.3);
-            border-radius: 20px !important;
-            padding: 0.375rem 0.75rem;
+            background-color: #059669;
+            color: white;
         }
-
-
-
-
         
         .status-completed {
-            background: linear-gradient(135deg, #8b5cf6 0%, #7c3aed 100%);
-            color: var(--white);
-            box-shadow: 0 4px 15px rgba(139, 92, 246, 0.3);
+            background-color: #8b5cf6;
+            color: white;
+        }
+        
+        .status-canceled {
+            background-color: #6b7280;
+            color: white;
+        }
+
+        /* Enhanced Action Button */
+        .action-btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+            padding: 0.5rem 1rem;
+            background: linear-gradient(135deg, var(--primary-color) 0%, var(--secondary-color) 100%);
+            color: white;
+            border-radius: 6px;
+            font-size: 0.75rem;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            transition: all 0.3s;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+            min-width: 80px;
+            justify-content: center;
+        }
+        
+        .action-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 25px rgba(30, 64, 175, 0.3);
+        }
+        
+        .action-btn i {
+            font-size: 0.875rem;
         }
 
         /* Enhanced Footer */
@@ -1269,10 +1278,9 @@ $recent_scholarships_result = mysqli_query($conn, $recent_scholarships_sql);
                                             </span>
                                         </td>
                                         <td>
-                                            <a href="view-scholarship.php?id=<?php echo $scholarship['id']; ?>" class="btn btn-primary btn-sm">View</a>
-                                            <?php if ($scholarship['status'] === 'pending'): ?>
-                                                <a href="edit-scholarship.php?id=<?php echo $scholarship['id']; ?>" class="btn btn-sm">Edit</a>
-                                            <?php endif; ?>
+                                            <a href="view-scholarship.php?id=<?php echo $scholarship['id']; ?>" class="btn btn-primary btn-sm action-btn">
+                                                <i class="fas fa-eye"></i> View
+                                            </a>
                                         </td>
                                     </tr>
                                 <?php endwhile; ?>

@@ -294,16 +294,37 @@ $completed_count = mysqli_fetch_assoc($completed_count_result)['count'];
         }
         
         .sidebar {
-            width: 250px;
-            background-color: white;
-            border-right: 1px solid #e2e8f0;
-            padding: 20px 0;
+            width: 280px;
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(20px) saturate(180%);
+            -webkit-backdrop-filter: blur(20px) saturate(180%);
+            border-right: 1px solid rgba(255, 255, 255, 0.2);
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.1);
+            padding: 0;
             position: fixed;
             top: 90px;
             left: 0;
             height: calc(100vh - 90px);
             overflow-y: auto;
             z-index: 50;
+            transition: all 0.3s;
+        }
+        
+        .sidebar::-webkit-scrollbar {
+            width: 6px;
+        }
+        
+        .sidebar::-webkit-scrollbar-track {
+            background: transparent;
+        }
+        
+        .sidebar::-webkit-scrollbar-thumb {
+            background: #cbd5e1;
+            border-radius: 3px;
+        }
+        
+        .sidebar::-webkit-scrollbar-thumb:hover {
+            background: #94a3b8;
         }
         
         .sidebar-menu {
@@ -320,11 +341,11 @@ $completed_count = mysqli_fetch_assoc($completed_count_result)['count'];
             display: flex;
             align-items: center;
             padding: 1rem 1.5rem;
-            color: var(--text-secondary);
-            font-weight: var(--font-weight-medium);
-            font-size: var(--text-sm);
+            color: #64748b;
+            font-weight: 500;
+            font-size: 0.875rem;
             text-decoration: none;
-            transition: all var(--transition-normal);
+            transition: all 0.3s;
             position: relative;
             border-left: 3px solid transparent;
         }
@@ -338,16 +359,16 @@ $completed_count = mysqli_fetch_assoc($completed_count_result)['count'];
             bottom: 0;
             background: linear-gradient(135deg, var(--primary-color) 0%, var(--secondary-color) 100%);
             opacity: 0;
-            transition: opacity var(--transition-normal);
+            transition: opacity 0.3s;
             z-index: -1;
         }
         
         .sidebar-menu a:hover, 
         .sidebar-menu a.active {
-            color: var(--white);
-            border-left-color: var(--accent-color);
+            color: white;
+            border-left-color: #f59e0b;
             transform: translateX(4px);
-            box-shadow: var(--shadow-md);
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
         }
 
         .sidebar-menu a:hover::before,
@@ -356,10 +377,10 @@ $completed_count = mysqli_fetch_assoc($completed_count_result)['count'];
         }
         
         .sidebar-menu a i {
-            font-size: var(--text-lg);
+            margin-right: 0.75rem;
+            font-size: 1.125rem;
             width: 20px;
             text-align: center;
-            margin-right: 1rem;
         }
         
         .main-content {
@@ -383,18 +404,37 @@ $completed_count = mysqli_fetch_assoc($completed_count_result)['count'];
         }
         
         .user-profile {
-            display: flex;
-            align-items: center;
-            padding: 20px;
+            padding: 1.25rem 1rem;
             border-bottom: 1px solid #e2e8f0;
+            background: linear-gradient(135deg, var(--primary-color) 0%, var(--secondary-color) 100%);
+            color: white;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .user-profile::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background-image: 
+                radial-gradient(circle at 25% 25%, rgba(255, 255, 255, 0.1) 0%, transparent 50%),
+                radial-gradient(circle at 75% 75%, rgba(255, 255, 255, 0.05) 0%, transparent 50%);
+            pointer-events: none;
         }
         
         .user-avatar {
-            width: 60px;
-            height: 60px;
+            width: 50px;
+            height: 50px;
             border-radius: 50%;
             overflow: hidden;
-            margin-right: 15px;
+            margin: 0 auto 0.75rem;
+            border: 2px solid rgba(255, 255, 255, 0.3);
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+            position: relative;
+            z-index: 1;
         }
         
         .user-avatar img {
@@ -404,18 +444,22 @@ $completed_count = mysqli_fetch_assoc($completed_count_result)['count'];
         }
         
         .user-info {
-            flex: 1;
+            text-align: center;
+            position: relative;
+            z-index: 1;
         }
         
         .user-name {
-            font-size: 1.1rem;
-            font-weight: 600;
-            color: var(--dark-color);
+            font-size: 1rem;
+            font-weight: 700;
+            margin-bottom: 0.125rem;
+            text-shadow: 0 2px 4px rgba(0, 0, 0, 0.2);
         }
         
         .user-email {
-            color: #64748b;
-            font-size: 0.9rem;
+            font-size: 0.75rem;
+            opacity: 0.9;
+            font-weight: 500;
         }
         
         .mobile-menu-toggle {
@@ -737,16 +781,42 @@ $completed_count = mysqli_fetch_assoc($completed_count_result)['count'];
                 display: none;
             }
             
-            .main-content {
-                margin-left: 0;
-            }
-            
-            footer {
-                margin-left: 0;
-            }
-            
             .sidebar.show {
                 display: block;
+            }
+            
+            .user-profile {
+                padding: 1rem;
+                text-align: center;
+            }
+            
+            .user-avatar {
+                width: 40px;
+                height: 40px;
+                margin: 0 auto 0.5rem;
+            }
+            
+            .user-name {
+                font-size: 0.875rem;
+            }
+            
+            .user-email {
+                font-size: 0.7rem;
+            }
+            
+            .sidebar-menu a {
+                padding: 0.75rem 1rem;
+                font-size: 0.8rem;
+            }
+            
+            .sidebar-menu a i {
+                margin-right: 0.5rem;
+                font-size: 1rem;
+            }
+            
+            .main-content {
+                margin-left: 0;
+                padding: 1rem;
             }
             
             .mobile-menu-toggle {
@@ -763,11 +833,11 @@ $completed_count = mysqli_fetch_assoc($completed_count_result)['count'];
         /* Tablet Styles */
         @media (min-width: 769px) and (max-width: 1024px) {
             .sidebar {
-                width: 240px;
+                width: 260px;
             }
             
             .main-content {
-                margin-left: 240px;
+                margin-left: 260px;
                 padding: 1.5rem;
             }
         }
@@ -810,8 +880,8 @@ $completed_count = mysqli_fetch_assoc($completed_count_result)['count'];
             </div>
             <ul class="sidebar-menu">
                 <li><a href="dashboard.php"><i class="fas fa-tachometer-alt"></i> Dashboard</a></li>
-                <li><a href="apply.php"><i class="fas fa-hand-holding-usd"></i> Apply for Scholarship</a></li>
-                <li><a href="scholarships.php" class="active"><i class="fas fa-money-check-alt"></i> My Scholarships</a></li>
+                <li><a href="apply.php"><i class="fas fa-graduation-cap"></i> Apply for Scholarship</a></li>
+                <li><a href="scholarships.php" class="active"><i class="fas fa-award"></i> My Scholarships</a></li>
                 <li><a href="profile.php"><i class="fas fa-user"></i> My Profile</a></li>
                 <li><a href="settings.php"><i class="fas fa-cog"></i> Settings</a></li>
             </ul>

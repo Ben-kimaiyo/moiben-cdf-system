@@ -149,23 +149,29 @@ if ($scholarship_amount > MAX_SCHOLARSHIP_AMOUNT) {
     
     // If no errors, insert scholarship application
     if (empty($errors)) {
-        $application_number = 'SCH' . date('Y') . sprintf('%06d', rand(1, 999999));
-        
         $sql = "INSERT INTO scholarships (
-                    user_id, application_number, scholarship_amount, purpose, 
+                    user_id, scholarship_amount, purpose, 
                     guarantor_name, guarantor_phone, guarantor_email, guarantor_relationship,
-                    id_copy, fee_structure, academic_transcripts, admission_letter,
                     status, created_at
                 ) VALUES (
-                    '$user_id', '$application_number', '$scholarship_amount', '$purpose',
+                    '$user_id', '$scholarship_amount', '$purpose',
                     '$guarantor_name', '$guarantor_phone', '$guarantor_email', '$guarantor_relationship',
-                    '{$uploaded_files['id_copy']}', '{$uploaded_files['fee_structure']}', 
-                    '{$uploaded_files['academic_transcripts']}', '{$uploaded_files['admission_letter']}',
                     'pending', NOW()
                 )";
         
         if (mysqli_query($conn, $sql)) {
-            $_SESSION['message'] = "Scholarship application submitted successfully! Your application number is: $application_number";
+            $scholarship_id = mysqli_insert_id($conn);
+            
+            // Store uploaded files in documents table
+            foreach ($uploaded_files as $doc_type => $file_path) {
+                if (!empty($file_path)) {
+                    $doc_sql = "INSERT INTO documents (user_id, document_type, file_name, file_path) 
+                               VALUES ('$user_id', '$doc_type', '$file_path', '$file_path')";
+                    mysqli_query($conn, $doc_sql);
+                }
+            }
+            
+            $_SESSION['message'] = "Scholarship application submitted successfully! Your application ID is: SCH$scholarship_id";
             $_SESSION['message_type'] = "success";
             redirectTo('scholarships.php');
         } else {
